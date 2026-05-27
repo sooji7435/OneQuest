@@ -63,5 +63,35 @@ struct CrewStatusCard: View {
 }
 
 #Preview {
-    CrewStatusCard()
+    let crewVM = CrewViewModel()
+
+    crewVM.crew = OQCrew(
+        id: "crew_1",
+        name: "달리기 크루",
+        inviteCode: "ABC123",
+        createdBy: "user_1",
+        createdAt: Date()
+    )
+
+    let cert = OQCertification(
+        id: "cert_1",
+        crewId: "crew_1",
+        userId: "user_1",
+        questId: "quest_1",
+        imageUrl: nil,
+        note: "오늘 길에서 빨간 차 봤어요!",
+        certifiedAt: Date(),
+        date: "2026-05-27"
+    )
+
+    crewVM.memberStatuses = [
+        CrewMemberStatus(id: "user_1", nickname: "박윤수", profileImage: nil, avatarColor: "#4CAF50", cert: cert),
+        CrewMemberStatus(id: "user_2", nickname: "김민지", profileImage: nil, avatarColor: "#FF6B6B", cert: nil),
+        CrewMemberStatus(id: "user_3", nickname: "이준호", profileImage: nil, avatarColor: "#FFE66D", cert: nil),
+    ]
+
+    return CrewStatusCard()
+        .padding()
+        .background(Color.oqBg)
+        .environmentObject(crewVM)
 }

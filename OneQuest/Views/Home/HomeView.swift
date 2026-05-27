@@ -19,24 +19,34 @@ struct HomeView: View {
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(spacing: 0) {
+            VStack {
                 // 헤더
-                HStack(alignment: .bottom) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("하루 퀘스트로 친구랑 함께!").font(F.reg(12)).foregroundColor(.oqSub)
-                        Text("OneQuest").font(F.logo(28)).foregroundColor(.oqText)
-                        if let name = authVM.currentUser?.nickname {
-                            Text("\(name)님, 반가워요 👋").font(F.reg(12)).foregroundColor(.oqSub)
+                    HStack(alignment: .center) {
+                        VStack(alignment: .leading) {
+                            Text("하루 퀘스트로 친구랑 함께!").font(F.reg(12)).foregroundColor(.oqSub)
+                            HStack {
+                                Text("One")
+                                    .font(F.logoBlack(30))
+                                    .foregroundColor(.oqText)
+                                Text("Quest")
+                                    .font(F.logoBlack(30))
+                                    .foregroundColor(.oqGreen)
+                            }
+                            /*
+                            if let name = authVM.currentUser?.nickname {
+                                Text("\(name)님, 반가워요 👋").font(F.reg(12)).foregroundColor(.oqSub)
+                            }
+                             */
                         }
+                        Spacer()
+                        
+                        Mascot(size: 50)
+                            .padding(.horizontal)
                     }
-                    Spacer()
-                    Mascot(size: 80)
-                }
-                .padding(.horizontal, 20).padding(.top, 56).padding(.bottom, 16)
-                .background(Color.oqCard)
+                    .padding()
+                    .background(Color.oqCard)
 
-                Divider()
-
+                
                 VStack(spacing: 14) {
                     if let quest = questVM.todayQuest {
                         QuestCard(quest: quest, myDone: myDone, showCert: $showCert)
@@ -51,7 +61,7 @@ struct HomeView: View {
                         HomeFeedRow(showCert: $showCert, myDone: myDone)
                     }
                 }
-                .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 100)
+                .padding()
             }
         }
         .background(Color.oqBg.ignoresSafeArea())

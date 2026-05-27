@@ -13,7 +13,7 @@ struct NoCrewView: View {
     @EnvironmentObject var authVM: AuthViewModel
     var body: some View {
         VStack(spacing: 16) {
-            Mascot(size: 80)
+            Cat(size: 100)
             Text("아직 크루가 없어요").font(F.bold(18)).foregroundColor(.oqText)
             Text("친구 초대 코드를 입력하거나\n새 크루를 만들어보세요!").font(F.reg(14)).foregroundColor(.oqSub).multilineTextAlignment(.center)
             Button { showJoin = true } label: {

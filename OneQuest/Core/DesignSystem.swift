@@ -29,11 +29,13 @@ extension Color {
 // MARK: - Fonts
 
 enum F {
-    static func logo(_ s: CGFloat) -> Font { .custom("Georgia", size: s) }
+    static func logo(_ s: CGFloat) -> Font { .custom("Boogaloo", size: s) }
     static func bold(_ s: CGFloat) -> Font { .system(size: s, weight: .bold) }
     static func semi(_ s: CGFloat) -> Font { .system(size: s, weight: .semibold) }
     static func med(_ s: CGFloat)  -> Font { .system(size: s, weight: .medium) }
     static func reg(_ s: CGFloat)  -> Font { .system(size: s) }
+    static func logoLight(_ s: CGFloat) -> Font { .system(size: s, weight: .light, design: .rounded) }
+    static func logoBlack(_ s: CGFloat) -> Font { .system(size: s, weight: .black, design: .rounded) }
 }
 
 // MARK: - Card
@@ -87,7 +89,19 @@ struct Mascot: View {
     @State private var up = false
     
     var body: some View {
-        LottieView(animation: .named("Jumpping"))
+        LottieView(animation: .named("Mascot"))
+            .playing(loopMode: .loop)
+            .frame(width: 120, height: 120)
+        
+    }
+}
+
+struct Cat: View {
+    var size: CGFloat = 72
+    @State private var up = false
+    
+    var body: some View {
+        LottieView(animation: .named("Cat"))
             .playing(loopMode: .loop)
             .frame(width: 120, height: 120)
         
