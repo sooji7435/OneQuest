@@ -1,4 +1,5 @@
 import SwiftUI
+import Lottie
 
 // MARK: - Colors
 
@@ -84,54 +85,12 @@ struct Avatar: View {
 struct Mascot: View {
     var size: CGFloat = 72
     @State private var up = false
-
+    
     var body: some View {
-        ZStack {
-            // 몸통
-            RoundedRectangle(cornerRadius: size * 0.30)
-                .fill(Color.oqGreen)
-                .frame(width: size * 0.68, height: size * 0.76)
-            // 배
-            Ellipse()
-                .fill(Color(hex: "8FD49A"))
-                .frame(width: size * 0.38, height: size * 0.35)
-                .offset(y: size * 0.14)
-            // 눈 흰자
-            Circle().fill(Color.white)
-                .frame(width: size * 0.16, height: size * 0.16)
-                .offset(x: -size * 0.13, y: -size * 0.11)
-            Circle().fill(Color.white)
-                .frame(width: size * 0.16, height: size * 0.16)
-                .offset(x:  size * 0.13, y: -size * 0.11)
-            // 눈동자
-            Circle().fill(Color(hex: "1C1C1C"))
-                .frame(width: size * 0.08, height: size * 0.08)
-                .offset(x: -size * 0.11, y: -size * 0.10)
-            Circle().fill(Color(hex: "1C1C1C"))
-                .frame(width: size * 0.08, height: size * 0.08)
-                .offset(x:  size * 0.15, y: -size * 0.10)
-            // 입
-            Path { p in
-                p.move(to: CGPoint(x: -size * 0.09, y: size * 0.04))
-                p.addQuadCurve(
-                    to:      CGPoint(x:  size * 0.09, y: size * 0.04),
-                    control: CGPoint(x:  0,            y: size * 0.12)
-                )
-            }
-            .stroke(Color.white, style: StrokeStyle(lineWidth: size * 0.025, lineCap: .round))
-            // 팔
-            RoundedRectangle(cornerRadius: 3).fill(Color.oqGreen)
-                .frame(width: size * 0.13, height: size * 0.28)
-                .rotationEffect(.degrees(18))
-                .offset(x: -size * 0.38, y: size * 0.10)
-            RoundedRectangle(cornerRadius: 3).fill(Color.oqGreen)
-                .frame(width: size * 0.13, height: size * 0.28)
-                .rotationEffect(.degrees(-18))
-                .offset(x:  size * 0.38, y: size * 0.10)
-        }
-        .offset(y: up ? -5 : 0)
-        .animation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true), value: up)
-        .onAppear { up = true }
+        LottieView(animation: .named("Jumpping"))
+            .playing(loopMode: .loop)
+            .frame(width: 120, height: 120)
+        
     }
 }
 

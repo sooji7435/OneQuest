@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		F82C25F42FC570C50081FB41 /* KakaoSDK in Frameworks */ = {isa = PBXBuildFile; productRef = F82C25F32FC570C50081FB41 /* KakaoSDK */; };
 		F82C25F62FC570CD0081FB41 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = F82C25F52FC570CD0081FB41 /* Supabase */; };
+		F8D347342FC68AB3002A91DE /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = F8D347332FC68AB3002A91DE /* Lottie */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -72,6 +73,7 @@
 			files = (
 				F82C25F62FC570CD0081FB41 /* Supabase in Frameworks */,
 				F82C25F42FC570C50081FB41 /* KakaoSDK in Frameworks */,
+				F8D347342FC68AB3002A91DE /* Lottie in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -142,6 +144,7 @@
 			packageProductDependencies = (
 				F82C25F32FC570C50081FB41 /* KakaoSDK */,
 				F82C25F52FC570CD0081FB41 /* Supabase */,
+				F8D347332FC68AB3002A91DE /* Lottie */,
 			);
 			productName = OneQuest;
 			productReference = F82C25A22FC56B160081FB41 /* OneQuest.app */;
@@ -228,6 +231,7 @@
 			packageReferences = (
 				F82C25F02FC56B830081FB41 /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */,
 				F82C25F12FC56FD60081FB41 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+				F8D347302FC68A0F002A91DE /* XCRemoteSwiftPackageReference "lottie-spm" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F82C25A32FC56B160081FB41 /* Products */;
@@ -626,6 +630,14 @@
 				minimumVersion = 2.5.1;
 			};
 		};
+		F8D347302FC68A0F002A91DE /* XCRemoteSwiftPackageReference "lottie-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-spm";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.6.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -638,6 +650,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = F82C25F12FC56FD60081FB41 /* XCRemoteSwiftPackageReference "supabase-swift" */;
 			productName = Supabase;
+		};
+		F8D347332FC68AB3002A91DE /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F8D347302FC68A0F002A91DE /* XCRemoteSwiftPackageReference "lottie-spm" */;
+			productName = Lottie;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
