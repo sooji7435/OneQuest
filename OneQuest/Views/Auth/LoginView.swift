@@ -7,7 +7,6 @@ struct LoginView: View {
         VStack(spacing: 0) {
             Spacer()
             VStack(spacing: 16) {
-                Mascot(size: 100)
                 Text("OneQuest").font(F.logo(36)).foregroundColor(.oqText)
                 Text("작은 미션으로, 우리를 연결해.").font(F.reg(15)).foregroundColor(.oqSub)
             }

@@ -10,8 +10,14 @@ import SwiftUI
 struct CrewView: View {
     @EnvironmentObject var crewVM:  CrewViewModel
     @EnvironmentObject var authVM:  AuthViewModel
+    
     @State private var showInvite = false
     @State private var showJoin   = false
+    @State private var showLeaveAlert = false
+    
+    private var isCreator: Bool {
+        crewVM.crew?.createdBy == authVM.currentUser?.id
+    }
 
     var body: some View {
         NavigationView {
@@ -31,6 +37,8 @@ struct CrewView: View {
                                     }
                                     Spacer()
                                     Mascot(size: 50)
+                                    
+                                    
                                 }
                                 VStack(alignment: .leading, spacing: 6) {
                                     HStack {
@@ -84,6 +92,15 @@ struct CrewView: View {
                             .foregroundColor(.oqGreen).frame(maxWidth: .infinity).padding(.vertical, 14)
                             .background(RoundedRectangle(cornerRadius: 14).stroke(Color.oqGreen, lineWidth: 1.5))
                         }
+                        // 크루 탈퇴
+                        Button { showLeaveAlert = true } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: isCreator ? "trash" : "rectangle.portrait.and.arrow.right")
+                                Text(isCreator ? "크루 해체하기" : "크루 탈퇴하기").font(F.semi(15))
+                            }
+                            .foregroundColor(.red).frame(maxWidth: .infinity).padding(.vertical, 14)
+                            .background(RoundedRectangle(cornerRadius: 14).stroke(Color.red, lineWidth: 1.5))
+                        }
                     }
                     Spacer(minLength: 100)
                 }
@@ -97,6 +114,22 @@ struct CrewView: View {
         }
         .sheet(isPresented: $showJoin) {
             JoinCrewSheet(isPresented: $showJoin).environmentObject(crewVM).environmentObject(authVM)
+        }
+        .alert(isCreator ? "크루 해체" : "크루 탈퇴", isPresented: $showLeaveAlert) {
+            Button(isCreator ? "해체하기" : "탈퇴하기", role: .destructive) {
+                Task {
+                    if isCreator {
+                        await crewVM.disbandCrew(userId: authVM.currentUser?.id ?? "")
+                    } else {
+                        await crewVM.leaveCrew(userId: authVM.currentUser?.id ?? "")
+                    }
+                }
+            }
+            Button("취소", role: .cancel) { }
+        } message: {
+            Text(isCreator
+                ? "크루를 해체하면 모든 멤버가 크루에서 나가게 돼요.\n해체 후에는 되돌릴 수 없어요."
+                : "크루에서 탈퇴하시겠어요?\n탈퇴 후에는 크루 기록을 볼 수 없어요.")
         }
     }
 }

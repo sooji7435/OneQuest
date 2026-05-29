@@ -232,6 +232,57 @@ class CrewViewModel: ObservableObject {
             joinError = "초대 코드를 다시 확인해주세요."
         }
     }
+    
+    func leaveCrew(userId: String) async {
+        guard let crewId = crew?.id else { return }
+        
+        do {
+            try await supabase
+                .from("crew_members")
+                .delete()
+                .eq("crew_id", value: crewId)
+                .eq("user_id", value: userId)
+                .execute()
+            
+            crew = nil
+            memberStatuses = []
+            await realtimeChannel?.unsubscribe()
+            realtimeChannel = nil
+            
+        } catch {
+            print("❌ 크루 탈퇴 실패: \(error)")
+        }
+    }
+    
+    func disbandCrew(userId: String) async {
+        guard let crewId = crew?.id,
+              crew?.createdBy == userId else {  // 앱에서 크루장 검증
+            print("❌ 크루장만 해체 가능")
+            return
+        }
+        
+        do {
+            try await supabase
+                .from("crew_members")
+                .delete()
+                .eq("crew_id", value: crewId)
+                .execute()
+            
+            try await supabase
+                .from("crews")
+                .delete()
+                .eq("id", value: crewId)
+                .execute()
+            
+            crew = nil
+            memberStatuses = []
+            await realtimeChannel?.unsubscribe()
+            realtimeChannel = nil
+            
+        } catch {
+            print("❌ 크루 해체 실패: \(error)")
+        }
+    }
 
     // MARK: - 딥링크로 참여
 
@@ -255,4 +306,6 @@ class CrewViewModel: ObservableObject {
     deinit {
         Task { await realtimeChannel?.unsubscribe() }
     }
+    
+
 }
