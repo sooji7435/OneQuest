@@ -25,7 +25,7 @@ struct OQQuest: Codable, Identifiable {
     let emoji: String
     let subtitle: String
     let date: String            // "yyyy-MM-dd"
-    let expiresAt: Date
+    var expiresAt: Date
 
     enum CodingKeys: String, CodingKey {
         case id, title, emoji, subtitle, date

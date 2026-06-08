@@ -147,7 +147,12 @@ class CrewViewModel: ObservableObject {
             .from("certifications")
             .upsert(cert, onConflict: "crew_id,user_id,date")
             .execute()
+
+        // 제출 후 즉시 반영
+        await loadTodayStatuses(crewId: crewId)
     }
+    
+    
 
     // MARK: - Storage 이미지 업로드
 

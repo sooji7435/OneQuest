@@ -49,7 +49,7 @@ struct HomeView: View {
                 
                 VStack(spacing: 14) {
                     if let quest = questVM.todayQuest {
-                        QuestCard(quest: quest, myDone: myDone, showCert: $showCert)
+                        QuestCard(quest: quest, crewExists: crewVM.crew != nil, myDone: myDone, showCert: $showCert)
                     } else if questVM.isLoading {
                         ProgressView().padding(40)
                     } else {
