@@ -13,11 +13,13 @@ struct CrewView: View {
     @EnvironmentObject var subVM:         SubscriptionManager
     @EnvironmentObject var customQuestVM: CustomQuestViewModel
 
-    @State private var showInvite      = false
-    @State private var showJoin        = false
-    @State private var showLeaveAlert  = false
-    @State private var showPaywall     = false
-    @State private var showCustomQuest = false
+    @State private var showInvite        = false
+    @State private var showJoin          = false
+    @State private var showLeaveAlert    = false
+    @State private var showPaywall       = false
+    @State private var showCustomQuest   = false
+    @State private var showRenameAlert   = false
+    @State private var newCrewName       = ""
 
     private var inviteLocked: Bool {
         crewVM.memberStatuses.count >= SubscriptionManager.freeCrewLimit && !subVM.isPremium
@@ -43,7 +45,19 @@ struct CrewView: View {
                             VStack(spacing: 14) {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 4) {
-                                        Text(crewVM.crew?.name ?? "").font(F.bold(18)).foregroundColor(.oqText)
+                                        HStack(spacing: 6) {
+                                            Text(crewVM.crew?.name ?? "").font(F.bold(18)).foregroundColor(.oqText)
+                                            if isCreator {
+                                                Button {
+                                                    newCrewName = crewVM.crew?.name ?? ""
+                                                    showRenameAlert = true
+                                                } label: {
+                                                    Image(systemName: "pencil")
+                                                        .font(.system(size: 13))
+                                                        .foregroundColor(.oqSub)
+                                                }
+                                            }
+                                        }
                                         Text("멤버 \(crewVM.memberStatuses.count)명 · 오늘 \(crewVM.doneCount)명 완료")
                                             .font(F.reg(13)).foregroundColor(.oqSub)
                                     }
@@ -149,6 +163,17 @@ struct CrewView: View {
         }
         .sheet(isPresented: $showJoin) {
             JoinCrewSheet(isPresented: $showJoin).environmentObject(crewVM).environmentObject(authVM).environmentObject(subVM)
+        }
+        .alert("크루 이름 변경", isPresented: $showRenameAlert) {
+            TextField("크루 이름", text: $newCrewName)
+            Button("변경") {
+                let trimmed = newCrewName.trimmingCharacters(in: .whitespaces)
+                guard !trimmed.isEmpty else { return }
+                Task { try? await crewVM.updateCrewName(trimmed) }
+            }
+            Button("취소", role: .cancel) { }
+        } message: {
+            Text("새 크루 이름을 입력해주세요.")
         }
         .alert(isCreator ? "크루 해체" : "크루 탈퇴", isPresented: $showLeaveAlert) {
             Button(isCreator ? "해체하기" : "탈퇴하기", role: .destructive) {

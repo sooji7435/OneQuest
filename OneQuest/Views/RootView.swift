@@ -12,7 +12,7 @@ struct RootView: View {
     @EnvironmentObject var questVM: QuestViewModel
     @EnvironmentObject var crewVM:  CrewViewModel
     @StateObject private var deepLink = DeepLinkHandler.shared
-    
+
     var body: some View {
         Group {
             if authVM.isLoggedIn {

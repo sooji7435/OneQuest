@@ -178,6 +178,18 @@ class CrewViewModel: ObservableObject {
         return urlResponse.absoluteString
     }
 
+    // MARK: - 크루 이름 변경
+
+    func updateCrewName(_ name: String) async throws {
+        guard let crewId = crew?.id else { return }
+        try await supabase
+            .from("crews")
+            .update(["name": name])
+            .eq("id", value: crewId)
+            .execute()
+        crew?.name = name
+    }
+
     // MARK: - 크루 생성
 
     func createCrew(name: String, userId: String) async throws {

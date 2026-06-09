@@ -11,6 +11,9 @@ struct NoCrewView: View {
     @Binding var showJoin: Bool
     @EnvironmentObject var crewVM: CrewViewModel
     @EnvironmentObject var authVM: AuthViewModel
+
+    @State private var showCreate = false
+
     var body: some View {
         VStack(spacing: 16) {
             Cat(size: 100)
@@ -21,16 +24,18 @@ struct NoCrewView: View {
                     .frame(maxWidth: .infinity).padding(.vertical, 14)
                     .background(Color.oqGreen).cornerRadius(14)
             }
-            Button {
-                guard let uid = authVM.currentUser?.id else { return }
-                Task { try? await crewVM.createCrew(name: "우리의 크루", userId: uid) }
-            } label: {
+            Button { showCreate = true } label: {
                 Text("새 크루 만들기").font(F.semi(15)).foregroundColor(.oqGreen)
                     .frame(maxWidth: .infinity).padding(.vertical, 14)
                     .background(RoundedRectangle(cornerRadius: 14).stroke(Color.oqGreen, lineWidth: 1.5))
             }
         }
         .padding(24)
+        .sheet(isPresented: $showCreate) {
+            CreateCrewSheet(isPresented: $showCreate)
+                .environmentObject(crewVM)
+                .environmentObject(authVM)
+        }
     }
 }
 
