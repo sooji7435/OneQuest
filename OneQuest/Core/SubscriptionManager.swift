@@ -1,0 +1,113 @@
+//
+//  SubscriptionManager.swift
+//  OneQuest
+//
+//  Created by 박윤수 on 5/27/26.
+//
+
+import StoreKit
+import SwiftUI
+
+@MainActor
+class SubscriptionManager: ObservableObject {
+    static let productId     = "onequest.premium.monthly"
+    static let freeCrewLimit = 3
+
+    @Published var isPremium     = false
+    @Published var product: Product?
+    @Published var isLoading     = false
+    @Published var purchaseError: String?
+
+    private var updateListenerTask: Task<Void, Error>?
+
+    init() {
+        updateListenerTask = listenForTransactions()
+        Task {
+            await loadProduct()
+            await checkSubscriptionStatus()
+        }
+    }
+
+    deinit {
+        updateListenerTask?.cancel()
+    }
+
+    // MARK: - 상품 로드
+
+    func loadProduct() async {
+        do {
+            let products = try await Product.products(for: [Self.productId])
+            product = products.first
+        } catch {
+            print("상품 로드 실패: \(error)")
+        }
+    }
+
+    // MARK: - 구매
+
+    func purchase() async {
+        guard let product else { return }
+        isLoading = true
+        purchaseError = nil
+        defer { isLoading = false }
+
+        do {
+            let result = try await product.purchase()
+            switch result {
+            case .success(let verification):
+                let transaction = try checkVerified(verification)
+                await transaction.finish()
+                await checkSubscriptionStatus()
+            case .userCancelled, .pending:
+                break
+            @unknown default:
+                break
+            }
+        } catch {
+            purchaseError = "구매 중 오류가 발생했어요. 다시 시도해주세요."
+        }
+    }
+
+    // MARK: - 구매 복원
+
+    func restorePurchases() async {
+        isLoading = true
+        defer { isLoading = false }
+        try? await AppStore.sync()
+        await checkSubscriptionStatus()
+    }
+
+    // MARK: - 구독 상태 확인
+
+    func checkSubscriptionStatus() async {
+        var hasPremium = false
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let transaction) = result,
+               transaction.productID == Self.productId,
+               transaction.revocationDate == nil {
+                hasPremium = true
+                break
+            }
+        }
+        isPremium = hasPremium
+    }
+
+    // MARK: - 트랜잭션 리스너
+
+    private func listenForTransactions() -> Task<Void, Error> {
+        Task.detached { [weak self] in
+            for await result in Transaction.updates {
+                guard case .verified(let transaction) = result else { continue }
+                await transaction.finish()
+                await self?.checkSubscriptionStatus()
+            }
+        }
+    }
+
+    private func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
+        switch result {
+        case .unverified(_, let error): throw error
+        case .verified(let value):      return value
+        }
+    }
+}

@@ -10,9 +10,11 @@ import SwiftUI
 struct JoinCrewSheet: View {
     @EnvironmentObject var crewVM: CrewViewModel
     @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var subVM:  SubscriptionManager
     @Binding var isPresented: Bool
     @State private var code = ""
     @State private var joining = false
+    @State private var showPaywall = false
     var body: some View {
         NavigationView {
             VStack(spacing: 20) {
@@ -29,9 +31,13 @@ struct JoinCrewSheet: View {
                     guard let uid = authVM.currentUser?.id else { return }
                     joining = true
                     Task {
-                        await crewVM.joinCrew(inviteCode: code, userId: uid)
+                        await crewVM.joinCrew(inviteCode: code, userId: uid, isPremium: subVM.isPremium)
                         joining = false
-                        if crewVM.joinError == nil { isPresented = false }
+                        if crewVM.crewIsFull {
+                            showPaywall = true
+                        } else if crewVM.joinError == nil {
+                            isPresented = false
+                        }
                     }
                 } label: {
                     HStack {
@@ -50,6 +56,9 @@ struct JoinCrewSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("취소") { isPresented = false }.foregroundColor(.oqSub)
                 }
+            }
+            .sheet(isPresented: $showPaywall) {
+                PaywallView().environmentObject(subVM)
             }
         }
     }

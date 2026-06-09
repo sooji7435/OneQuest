@@ -8,6 +8,7 @@ struct OneQuestApp: App {
     @StateObject private var authVM  = AuthViewModel()
     @StateObject private var questVM = QuestViewModel()
     @StateObject private var crewVM  = CrewViewModel()
+    @StateObject private var subVM   = SubscriptionManager()
 
     var body: some Scene {
         WindowGroup {
@@ -15,6 +16,7 @@ struct OneQuestApp: App {
                 .environmentObject(authVM)
                 .environmentObject(questVM)
                 .environmentObject(crewVM)
+                .environmentObject(subVM)
                 .onOpenURL { url in
                     // 카카오 딥링크
                     if AuthApi.isKakaoTalkLoginUrl(url) {

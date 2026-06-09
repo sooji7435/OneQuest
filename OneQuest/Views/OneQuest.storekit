@@ -1,0 +1,40 @@
+{
+  "identifier" : "OneQuestStoreKit",
+  "nonConsumableProducts" : [],
+  "nonRenewingSubscriptionProducts" : [],
+  "products" : [],
+  "subscriptionGroups" : [
+    {
+      "id" : "C0B51E1E-D3ED-4B68-8D25-3F0C4F3A7B12",
+      "localizations" : [],
+      "name" : "Premium",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "2900",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "A1B2C3D4-E5F6-7890-ABCD-EF1234567890",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "크루 인원 무제한, 자체 퀘스트, 히스토리 & 통계, 스트릭 보호권",
+              "displayName" : "OneQuest 프리미엄",
+              "locale" : "ko_KR"
+            }
+          ],
+          "productID" : "onequest.premium.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Monthly Premium",
+          "subscriptionGroupID" : "C0B51E1E-D3ED-4B68-8D25-3F0C4F3A7B12",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 2,
+    "minor" : 0
+  }
+}

@@ -10,10 +10,16 @@ import SwiftUI
 struct CrewView: View {
     @EnvironmentObject var crewVM:  CrewViewModel
     @EnvironmentObject var authVM:  AuthViewModel
-    
-    @State private var showInvite = false
-    @State private var showJoin   = false
+    @EnvironmentObject var subVM:   SubscriptionManager
+
+    @State private var showInvite   = false
+    @State private var showJoin     = false
     @State private var showLeaveAlert = false
+    @State private var showPaywall  = false
+
+    private var inviteLocked: Bool {
+        crewVM.memberStatuses.count >= SubscriptionManager.freeCrewLimit && !subVM.isPremium
+    }
     
     private var isCreator: Bool {
         crewVM.crew?.createdBy == authVM.currentUser?.id
@@ -88,13 +94,14 @@ struct CrewView: View {
                         }
 
                         // 친구 초대
-                        Button { showInvite = true } label: {
+                        Button { inviteLocked ? (showPaywall = true) : (showInvite = true) } label: {
                             HStack(spacing: 6) {
-                                Image(systemName: "person.badge.plus")
-                                Text("친구 초대하기").font(F.semi(15))
+                                Image(systemName: inviteLocked ? "lock.fill" : "person.badge.plus")
+                                Text(inviteLocked ? "친구 초대하기 (프리미엄)" : "친구 초대하기").font(F.semi(15))
                             }
-                            .foregroundColor(.oqGreen).frame(maxWidth: .infinity).padding(.vertical, 14)
-                            .background(RoundedRectangle(cornerRadius: 14).stroke(Color.oqGreen, lineWidth: 1.5))
+                            .foregroundColor(inviteLocked ? .oqSub : .oqGreen)
+                            .frame(maxWidth: .infinity).padding(.vertical, 14)
+                            .background(RoundedRectangle(cornerRadius: 14).stroke(inviteLocked ? Color.oqSub : Color.oqGreen, lineWidth: 1.5))
                         }
                         // 크루 탈퇴
                         Button { showLeaveAlert = true } label: {
@@ -116,8 +123,11 @@ struct CrewView: View {
         .sheet(isPresented: $showInvite) {
             InviteSheet(crew: crewVM.crew)
         }
+        .sheet(isPresented: $showPaywall) {
+            PaywallView().environmentObject(subVM)
+        }
         .sheet(isPresented: $showJoin) {
-            JoinCrewSheet(isPresented: $showJoin).environmentObject(crewVM).environmentObject(authVM)
+            JoinCrewSheet(isPresented: $showJoin).environmentObject(crewVM).environmentObject(authVM).environmentObject(subVM)
         }
         .alert(isCreator ? "크루 해체" : "크루 탈퇴", isPresented: $showLeaveAlert) {
             Button(isCreator ? "해체하기" : "탈퇴하기", role: .destructive) {

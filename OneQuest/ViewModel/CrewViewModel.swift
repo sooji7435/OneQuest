@@ -9,6 +9,7 @@ class CrewViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var joinError: String?
     @Published var loadError: String?
+    @Published var crewIsFull = false
 
     private var realtimeChannel: RealtimeChannelV2?
 
@@ -204,8 +205,9 @@ class CrewViewModel: ObservableObject {
 
     // MARK: - 초대 코드로 크루 참여
 
-    func joinCrew(inviteCode: String, userId: String) async {
+    func joinCrew(inviteCode: String, userId: String, isPremium: Bool = false) async {
         joinError = nil
+        crewIsFull = false
         do {
             let found: OQCrew = try await supabase
                 .from("crews")
@@ -225,6 +227,19 @@ class CrewViewModel: ObservableObject {
                 .value
 
             if existing.isEmpty {
+                // 무료 플랜 인원 제한 확인
+                let allMembers: [OQCrewMember] = try await supabase
+                    .from("crew_members")
+                    .select()
+                    .eq("crew_id", value: found.id)
+                    .execute()
+                    .value
+
+                if !isPremium && allMembers.count >= SubscriptionManager.freeCrewLimit {
+                    crewIsFull = true
+                    return
+                }
+
                 try await supabase.from("crew_members").insert([
                     "crew_id": found.id,
                     "user_id": userId
