@@ -89,21 +89,38 @@ class AuthViewModel: ObservableObject {
 
     // MARK: - Supabase users 테이블 upsert
 
+    // streak_shields 등 서버 전용 필드를 덮어쓰지 않기 위해 별도 구조체 사용
+    private struct UserUpsert: Encodable {
+        let id: String
+        let nickname: String
+        let profileImage: String?
+        let createdAt: Date
+        enum CodingKeys: String, CodingKey {
+            case id, nickname
+            case profileImage = "profile_image"
+            case createdAt    = "created_at"
+        }
+    }
+
     private func upsertUser(kakaoId: Int64, nickname: String, profileImage: String?) async {
-        let uid = "kakao_\(kakaoId)"
-        let user = OQUser(
-            id:           uid,
-            nickname:     nickname,
-            profileImage: profileImage,
-            deviceToken:  nil,
-            createdAt:    Date()
-        )
+        let uid     = "kakao_\(kakaoId)"
+        let payload = UserUpsert(id: uid, nickname: nickname,
+                                 profileImage: profileImage, createdAt: Date())
         do {
             try await supabase
                 .from("users")
-                .upsert(user, onConflict: "id")
+                .upsert(payload, onConflict: "id")
                 .execute()
-            currentUser = user
+
+            // upsert 후 streak_shields 포함한 전체 유저 정보 조회
+            let fetched: OQUser = try await supabase
+                .from("users")
+                .select()
+                .eq("id", value: uid)
+                .single()
+                .execute()
+                .value
+            currentUser = fetched
         } catch {
             self.error = error.localizedDescription
         }

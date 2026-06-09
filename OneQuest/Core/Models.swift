@@ -7,13 +7,35 @@ struct OQUser: Codable, Identifiable {
     var nickname: String
     var profileImage: String?
     var deviceToken: String?
+    var streakShields: Int
     let createdAt: Date
 
     enum CodingKeys: String, CodingKey {
         case id, nickname
         case profileImage  = "profile_image"
         case deviceToken   = "device_token"
+        case streakShields = "streak_shields"
         case createdAt     = "created_at"
+    }
+
+    init(id: String, nickname: String, profileImage: String?,
+         deviceToken: String?, streakShields: Int = 0, createdAt: Date) {
+        self.id            = id
+        self.nickname      = nickname
+        self.profileImage  = profileImage
+        self.deviceToken   = deviceToken
+        self.streakShields = streakShields
+        self.createdAt     = createdAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id            = try c.decode(String.self,  forKey: .id)
+        nickname      = try c.decode(String.self,  forKey: .nickname)
+        profileImage  = try c.decodeIfPresent(String.self, forKey: .profileImage)
+        deviceToken   = try c.decodeIfPresent(String.self, forKey: .deviceToken)
+        streakShields = (try? c.decodeIfPresent(Int.self,  forKey: .streakShields)) ?? 0
+        createdAt     = try c.decode(Date.self,    forKey: .createdAt)
     }
 }
 

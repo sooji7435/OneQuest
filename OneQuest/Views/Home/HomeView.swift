@@ -56,6 +56,8 @@ struct HomeView: View {
                         Text("오늘의 퀘스트를 불러오는 중이에요").font(F.reg(14)).foregroundColor(.oqSub).padding(40)
                     }
 
+                    StreakCard(myDone: myDone)
+
                     if !crewVM.memberStatuses.isEmpty {
                         CrewStatusCard()
                         HomeFeedRow(showCert: $showCert, myDone: myDone)
