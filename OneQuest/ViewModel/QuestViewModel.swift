@@ -63,6 +63,7 @@ class QuestViewModel: ObservableObject {
     static func todayString() -> String {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd"
+        f.timeZone = TimeZone(identifier: "Asia/Seoul")
         return f.string(from: Date())
     }
      

@@ -8,6 +8,7 @@ class CrewViewModel: ObservableObject {
     @Published var memberStatuses: [CrewMemberStatus] = []
     @Published var isLoading = false
     @Published var joinError: String?
+    @Published var loadError: String?
 
     private var realtimeChannel: RealtimeChannelV2?
 
@@ -15,6 +16,7 @@ class CrewViewModel: ObservableObject {
 
     func loadMyCrew(userId: String) async {
         isLoading = true
+        loadError = nil
         do {
             // crew_members에서 내가 속한 crew_id 조회
             let members: [OQCrewMember] = try await supabase
@@ -44,6 +46,7 @@ class CrewViewModel: ObservableObject {
 
         } catch {
             print("크루 로드 실패: \(error)")
+            loadError = "네트워크 연결을 확인해주세요."
         }
         isLoading = false
     }

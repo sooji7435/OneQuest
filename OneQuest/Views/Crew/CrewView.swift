@@ -23,7 +23,11 @@ struct CrewView: View {
         NavigationView {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
-                    if crewVM.crew == nil && !crewVM.isLoading {
+                    if let errorMsg = crewVM.loadError {
+                        NetworkErrorView(message: errorMsg) {
+                            Task { await crewVM.loadMyCrew(userId: authVM.currentUser?.id ?? "") }
+                        }
+                    } else if crewVM.crew == nil && !crewVM.isLoading {
                         NoCrewView(showJoin: $showJoin)
                     } else {
                         // 크루 헤더
