@@ -39,7 +39,7 @@ class AuthViewModel: ObservableObject {
         if UserApi.isKakaoTalkLoginAvailable() {
             UserApi.shared.loginWithKakaoTalk { [weak self] _, err in
                 if let err {
-                    print("카카오 로그인 오류: \(err.localizedDescription)")
+                    dlog("카카오 로그인 오류: \(err.localizedDescription)")
                     self?.isLoading = false
                     return
                 }
@@ -48,7 +48,7 @@ class AuthViewModel: ObservableObject {
         } else {
             UserApi.shared.loginWithKakaoAccount { [weak self] _, err in
                 if let err {
-                    print("카카오 로그인 오류: \(err.localizedDescription)")
+                    dlog("카카오 로그인 오류: \(err.localizedDescription)")
                     self?.isLoading = false
                     return
                 }
@@ -64,7 +64,7 @@ class AuthViewModel: ObservableObject {
             UserApi.shared.me { [weak self] user, err in
                 guard let self else { cont.resume(); return }
                 if let err {
-                    print("카카오 유저 정보 오류: \(err.localizedDescription)")
+                    dlog("카카오 유저 정보 오류: \(err.localizedDescription)")
                     self.isLoading = false
                     cont.resume(); return
                 }
@@ -119,7 +119,7 @@ class AuthViewModel: ObservableObject {
                 .value
             currentUser = fetched
         } catch {
-            print("유저 upsert 오류: \(error)")
+            dlog("유저 upsert 오류: \(error)")
         }
         isLoading = false
     }

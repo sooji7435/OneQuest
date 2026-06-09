@@ -46,7 +46,7 @@ class StreakViewModel: ObservableObject {
             shieldCount   = newCount
             currentStreak += 1
         } catch {
-            print("보호권 사용 실패: \(error)")
+            dlog("보호권 사용 실패: \(error)")
         }
     }
 

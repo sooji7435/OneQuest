@@ -1,6 +1,14 @@
 import SwiftUI
 import Lottie
 
+// MARK: - Debug Logging
+
+func dlog(_ message: @autoclosure () -> String) {
+    #if DEBUG
+    print(message())
+    #endif
+}
+
 // MARK: - Colors
 
 extension Color {

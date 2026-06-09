@@ -37,6 +37,7 @@ class CustomQuestViewModel: ObservableObject {
 
     func createQuest(crewId: String, userId: String,
                      emoji: String, title: String, subtitle: String) async {
+        guard !title.trimmingCharacters(in: .whitespaces).isEmpty, title.count <= 50 else { return }
         createError = nil
         isLoading   = true
         defer { isLoading = false }
@@ -83,7 +84,7 @@ class CustomQuestViewModel: ObservableObject {
                 .execute()
             activeQuest = nil
         } catch {
-            print("퀘스트 종료 실패: \(error)")
+            dlog("퀘스트 종료 실패: \(error)")
         }
     }
 }

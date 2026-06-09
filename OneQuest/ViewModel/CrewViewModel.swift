@@ -46,7 +46,7 @@ class CrewViewModel: ObservableObject {
             subscribeToToday(crewId: crewId)
 
         } catch {
-            print("크루 로드 실패: \(error)")
+            dlog("크루 로드 실패: \(error)")
             loadError = "네트워크 연결을 확인해주세요."
         }
         isLoading = false
@@ -97,7 +97,7 @@ class CrewViewModel: ObservableObject {
             }
 
         } catch {
-            print("상태 로드 실패: \(error)")
+            dlog("상태 로드 실패: \(error)")
         }
     }
 
@@ -202,6 +202,7 @@ class CrewViewModel: ObservableObject {
     // MARK: - 크루 생성
 
     func createCrew(name: String, userId: String) async throws {
+        guard !name.trimmingCharacters(in: .whitespaces).isEmpty, name.count <= 30 else { return }
         let crewId     = UUID().uuidString
         let inviteCode = String(crewId.prefix(6).uppercased())
 
@@ -293,14 +294,14 @@ class CrewViewModel: ObservableObject {
             realtimeChannel = nil
             
         } catch {
-            print("❌ 크루 탈퇴 실패: \(error)")
+            dlog("❌ 크루 탈퇴 실패: \(error)")
         }
     }
     
     func disbandCrew(userId: String) async {
         guard let crewId = crew?.id,
               crew?.createdBy == userId else {  // 앱에서 크루장 검증
-            print("❌ 크루장만 해체 가능")
+            dlog("❌ 크루장만 해체 가능")
             return
         }
         
@@ -323,7 +324,7 @@ class CrewViewModel: ObservableObject {
             realtimeChannel = nil
             
         } catch {
-            print("❌ 크루 해체 실패: \(error)")
+            dlog("❌ 크루 해체 실패: \(error)")
         }
     }
 

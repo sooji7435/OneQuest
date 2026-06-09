@@ -63,7 +63,7 @@ class InviteViewModel: ObservableObject {
 
         if ShareApi.isKakaoTalkSharingAvailable() {
             ShareApi.shared.shareDefault(templatable: feed) { result, error in
-                if let error { print("카카오 공유 실패: \(error)"); return }
+                if let error { dlog("카카오 공유 실패: \(error)"); return }
                 if let result { UIApplication.shared.open(result.url) }
             }
         } else {

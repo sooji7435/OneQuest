@@ -42,7 +42,7 @@ class SubscriptionManager: ObservableObject {
             let products = try await Product.products(for: [Self.productId])
             product = products.first
         } catch {
-            print("상품 로드 실패: \(error)")
+            dlog("상품 로드 실패: \(error)")
         }
     }
 

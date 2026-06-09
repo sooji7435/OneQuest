@@ -33,9 +33,9 @@ class QuestViewModel: ObservableObject {
             }
 
         } catch is CancellationError {
-            print("퀘스트 요청 취소됨")
+            dlog("퀘스트 요청 취소됨")
         } catch {
-            print("퀘스트 로드 실패: \(error)")
+            dlog("퀘스트 로드 실패: \(error)")
         }
 
         scheduleRefresh()

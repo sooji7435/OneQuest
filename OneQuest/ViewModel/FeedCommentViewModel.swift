@@ -17,12 +17,14 @@ class FeedCommentViewModel: ObservableObject {
     }
 
     func post(certId: String, userId: String, nickname: String, content: String, certOwnerUserId: String) async {
+        let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.count <= 500 else { return }
         let comment = OQComment(
             id:        UUID().uuidString,
             certId:    certId,
             userId:    userId,
             nickname:  nickname,
-            content:   content,
+            content:   trimmed,
             createdAt: Date()
         )
         do {
@@ -34,7 +36,7 @@ class FeedCommentViewModel: ObservableObject {
                 commenterNickname: nickname
             )
         } catch {
-            print("댓글 등록 실패: \(error)")
+            dlog("댓글 등록 실패: \(error)")
         }
     }
 
@@ -48,7 +50,7 @@ class FeedCommentViewModel: ObservableObject {
                 .execute()
                 .value
         } catch {
-            print("댓글 로드 실패: \(error)")
+            dlog("댓글 로드 실패: \(error)")
         }
     }
 

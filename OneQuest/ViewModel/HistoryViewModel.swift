@@ -32,7 +32,7 @@ class HistoryViewModel: ObservableObject {
                 .execute()
                 .value
         } catch {
-            print("히스토리 로드 실패: \(error)")
+            dlog("히스토리 로드 실패: \(error)")
         }
     }
 
