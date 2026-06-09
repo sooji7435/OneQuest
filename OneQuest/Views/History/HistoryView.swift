@@ -11,12 +11,18 @@ struct HistoryView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @StateObject private var historyVM = HistoryViewModel()
 
+    var userId: String? = nil        // nil이면 본인 히스토리
+    var nickname: String? = nil      // nil이면 "인증 히스토리"
+
     @State private var displayYear: Int  = Calendar.current.component(.year,  from: Date())
     @State private var displayMonth: Int = Calendar.current.component(.month, from: Date())
     @State private var selectedCert: OQCertification? = nil
 
     private let weekdays = ["일", "월", "화", "수", "목", "금", "토"]
     private let columns  = Array(repeating: GridItem(.flexible()), count: 7)
+
+    private var targetUserId: String? { userId ?? authVM.currentUser?.id }
+    private var title: String { nickname.map { "\($0)의 인증" } ?? "인증 히스토리" }
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -28,10 +34,10 @@ struct HistoryView: View {
             .padding(.horizontal, 16).padding(.top, 12)
         }
         .background(Color.oqBg.ignoresSafeArea())
-        .navigationTitle("인증 히스토리")
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.large)
         .task {
-            guard let uid = authVM.currentUser?.id else { return }
+            guard let uid = targetUserId else { return }
             await historyVM.loadHistory(userId: uid)
         }
         .sheet(item: $selectedCert) { cert in

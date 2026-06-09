@@ -100,12 +100,17 @@ struct FeedDetailView: View {
 
     private var infoSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Avatar(name: String(status.nickname.prefix(1)),
-                       color: Color(hex: status.avatarColor), size: 28)
-                Text(status.nickname)
-                    .font(F.med(15)).foregroundColor(.oqText)
+            NavigationLink(destination: HistoryView(userId: status.id, nickname: status.nickname)) {
+                HStack(spacing: 8) {
+                    Avatar(name: String(status.nickname.prefix(1)),
+                           color: Color(hex: status.avatarColor), size: 28)
+                    Text(status.nickname)
+                        .font(F.med(15)).foregroundColor(.oqText)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11)).foregroundColor(.oqSub)
+                }
             }
+            .buttonStyle(.plain)
             if let note = status.cert?.note, !note.isEmpty {
                 Text(note)
                     .font(F.reg(14)).foregroundColor(.oqSub)
