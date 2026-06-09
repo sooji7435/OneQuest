@@ -75,9 +75,9 @@ final class OneQuestTests: XCTestCase {
         vm.todayQuest = OQQuest(
             id: "t", title: "테스트", emoji: "🎯", subtitle: "sub",
             date: DateHelper.todayString(),
-            expiresAt: Date().addingTimeInterval(3661)
+            expiresAt: Date().addingTimeInterval(3700.5)
         )
-        XCTAssertEqual(vm.remainingTime(), "01:01:01")
+        XCTAssertEqual(vm.remainingTime(), "01:01:40")
     }
 
     @MainActor
@@ -171,6 +171,9 @@ private func streakCount(dates: [String]) -> Int {
 
     var streak = 0
     var check  = Date()
+    if !dateSet.contains(fmt.string(from: check)) {
+        check = cal.date(byAdding: .day, value: -1, to: check)!
+    }
     while true {
         let key = fmt.string(from: check)
         if dateSet.contains(key) {

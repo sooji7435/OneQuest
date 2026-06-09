@@ -92,6 +92,9 @@ class StreakViewModel: ObservableObject {
 
         var streak = 0
         var check  = Date()
+        if !dateSet.contains(formatter.string(from: check)) {
+            check = calendar.date(byAdding: .day, value: -1, to: check)!
+        }
 
         while true {
             let key = formatter.string(from: check)
