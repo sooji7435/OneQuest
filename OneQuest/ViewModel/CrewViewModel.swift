@@ -104,7 +104,12 @@ class CrewViewModel: ObservableObject {
     // MARK: - Realtime 구독 (certifications 변경 감지)
 
     private func subscribeToToday(crewId: String) {
+        // 기존 구독 먼저 취소
+        let old = realtimeChannel
+        Task { await old?.unsubscribe() }
+
         let channel = supabase.realtimeV2.channel("crew-\(crewId)")
+        realtimeChannel = channel  // Task 시작 전에 할당
 
         let changes = channel.postgresChange(
             AnyAction.self,
@@ -116,12 +121,9 @@ class CrewViewModel: ObservableObject {
         Task {
             await channel.subscribe()
             for await _ in changes {
-                // 변경 감지 → 전체 재조회
                 await loadTodayStatuses(crewId: crewId)
             }
         }
-
-        realtimeChannel = channel
     }
 
     // MARK: - 인증 제출

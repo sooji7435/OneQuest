@@ -8,6 +8,10 @@ class QuestViewModel: ObservableObject {
     @Published var todayQuest: OQQuest?
     @Published var isLoading = false
 
+    private var refreshTimer: Timer?
+
+    deinit { refreshTimer?.invalidate() }
+
     func fetchTodayQuest() async {
         if isLoading { return }
         isLoading = true
@@ -46,16 +50,19 @@ class QuestViewModel: ObservableObject {
     }
 
     private func scheduleRefresh() {
-        var calendar = Calendar.current
-        calendar.timeZone = TimeZone(identifier: "Asia/Seoul")!
-        guard let next6am = calendar.nextDate(
+        refreshTimer?.invalidate()
+
+        guard let next6am = DateHelper.calendar.nextDate(
             after: Date(),
             matching: DateComponents(hour: 6, minute: 0, second: 0),
             matchingPolicy: .nextTime
         ) else { return }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + next6am.timeIntervalSinceNow) {
-            Task { await self.fetchTodayQuest() }
+        refreshTimer = Timer.scheduledTimer(
+            withTimeInterval: next6am.timeIntervalSinceNow,
+            repeats: false
+        ) { [weak self] _ in
+            Task { await self?.fetchTodayQuest() }
         }
     }
 

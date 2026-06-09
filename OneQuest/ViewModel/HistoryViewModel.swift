@@ -15,18 +15,8 @@ class HistoryViewModel: ObservableObject {
     @Published var certifications: [OQCertification] = []
     @Published var isLoading = false
 
-    private var calendar: Calendar = {
-        var cal = Calendar.current
-        cal.timeZone = TimeZone(identifier: "Asia/Seoul")!
-        return cal
-    }()
-
-    private var formatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
-        f.timeZone = TimeZone(identifier: "Asia/Seoul")
-        return f
-    }()
+    private var calendar: Calendar  { DateHelper.calendar }
+    private var formatter: DateFormatter { DateHelper.formatter }
 
     // MARK: - 데이터 로드
 
