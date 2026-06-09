@@ -46,7 +46,7 @@ class SubscriptionManager: ObservableObject {
 
     // MARK: - 구매
 
-    func purchase() async {
+    func purchase(userId: String) async {
         guard let product else { return }
         isLoading = true
         purchaseError = nil
@@ -59,6 +59,7 @@ class SubscriptionManager: ObservableObject {
                 let transaction = try checkVerified(verification)
                 await transaction.finish()
                 await checkSubscriptionStatus()
+                await grantShields(userId: userId, count: 3)
             case .userCancelled, .pending:
                 break
             @unknown default:
@@ -67,6 +68,16 @@ class SubscriptionManager: ObservableObject {
         } catch {
             purchaseError = "구매 중 오류가 발생했어요. 다시 시도해주세요."
         }
+    }
+
+    // MARK: - 보호권 지급
+
+    private func grantShields(userId: String, count: Int) async {
+        try? await supabase
+            .from("users")
+            .update(["streak_shields": count])
+            .eq("id", value: userId)
+            .execute()
     }
 
     // MARK: - 구매 복원

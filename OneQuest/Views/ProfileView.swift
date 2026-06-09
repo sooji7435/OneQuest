@@ -67,7 +67,12 @@ struct ProfileView: View {
                                 SettingRow(icon: "bell", label: "알림 설정")
                             }
                             Divider().padding(.leading, 50)
-                            SettingRow(icon: "square.and.arrow.up", label: "앱 공유하기")
+                            ShareLink(
+                                item: URL(string: "https://apps.apple.com/app/onequest")!,
+                                message: Text("OneQuest로 친구와 함께 하루 퀘스트를 달성해봐요! 🎯")
+                            ) {
+                                SettingRow(icon: "square.and.arrow.up", label: "앱 공유하기")
+                            }
                             Divider().padding(.leading, 50)
                             Button { authVM.logout() } label: {
                                 HStack(spacing: 12) {
@@ -88,7 +93,7 @@ struct ProfileView: View {
             .navigationTitle("내 정보").navigationBarTitleDisplayMode(.large)
         }
         .sheet(isPresented: $showPaywall) {
-            PaywallView().environmentObject(subVM)
+            PaywallView().environmentObject(subVM).environmentObject(authVM)
         }
     }
 }

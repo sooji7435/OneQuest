@@ -58,7 +58,7 @@ struct JoinCrewSheet: View {
                 }
             }
             .sheet(isPresented: $showPaywall) {
-                PaywallView().environmentObject(subVM)
+                PaywallView().environmentObject(subVM).environmentObject(authVM)
             }
         }
     }

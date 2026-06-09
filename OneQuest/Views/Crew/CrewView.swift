@@ -153,7 +153,7 @@ struct CrewView: View {
             InviteSheet(crew: crewVM.crew)
         }
         .sheet(isPresented: $showPaywall) {
-            PaywallView().environmentObject(subVM)
+            PaywallView().environmentObject(subVM).environmentObject(authVM)
         }
         .sheet(isPresented: $showCustomQuest) {
             CustomQuestSheet()

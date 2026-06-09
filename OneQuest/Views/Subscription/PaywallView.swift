@@ -8,7 +8,8 @@
 import SwiftUI
 
 struct PaywallView: View {
-    @EnvironmentObject var subVM: SubscriptionManager
+    @EnvironmentObject var subVM:   SubscriptionManager
+    @EnvironmentObject var authVM:  AuthViewModel
     @Environment(\.dismiss) private var dismiss
 
     private let features: [(icon: String, title: String, desc: String)] = [
@@ -93,7 +94,8 @@ struct PaywallView: View {
     private var subscribeButton: some View {
         VStack(spacing: 10) {
             Button {
-                Task { await subVM.purchase() }
+                let uid = authVM.currentUser?.id ?? ""
+                Task { await subVM.purchase(userId: uid) }
             } label: {
                 Group {
                     if subVM.isLoading {
