@@ -27,14 +27,6 @@ struct LoginView: View {
                     .cornerRadius(14)
                 }
                 .disabled(authVM.isLoading)
-
-                if let err = authVM.error {
-                    Text(err).font(F.reg(12)).foregroundColor(.red).multilineTextAlignment(.center)
-                }
-
-                if authVM.isLoading {
-                    ProgressView()
-                }
             }
             .padding(.horizontal, 32).padding(.bottom, 52)
         }

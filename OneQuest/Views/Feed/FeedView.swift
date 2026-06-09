@@ -1,10 +1,3 @@
-//
-//  FeedView.swift
-//  OneQuest
-//
-//  Created by 박윤수 on 5/27/26.
-//
-
 import SwiftUI
 
 struct FeedView: View {
@@ -13,7 +6,7 @@ struct FeedView: View {
     let cols = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
                     if let quest = questVM.todayQuest {
@@ -29,7 +22,14 @@ struct FeedView: View {
                     }
                     LazyVGrid(columns: cols, spacing: 12) {
                         ForEach(crewVM.memberStatuses) { s in
-                            FeedGridCell(status: s)
+                            if s.cert != nil {
+                                NavigationLink(value: s) {
+                                    FeedGridCell(status: s)
+                                }
+                                .buttonStyle(.plain)
+                            } else {
+                                FeedGridCell(status: s)
+                            }
                         }
                     }
                 }
@@ -37,6 +37,9 @@ struct FeedView: View {
             }
             .background(Color.oqBg.ignoresSafeArea())
             .navigationTitle("오늘의 흔적 📌").navigationBarTitleDisplayMode(.large)
+            .navigationDestination(for: CrewMemberStatus.self) { status in
+                FeedDetailView(status: status)
+            }
         }
     }
 }

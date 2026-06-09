@@ -23,6 +23,7 @@ struct HomeView: View {
     }
 
     var body: some View {
+        NavigationStack {
         ScrollView(showsIndicators: false) {
             VStack {
                 // 헤더
@@ -80,6 +81,10 @@ struct HomeView: View {
             }
         }
         .background(Color.oqBg.ignoresSafeArea())
+        .navigationDestination(for: CrewMemberStatus.self) { status in
+            FeedDetailView(status: status)
+        }
+        } // NavigationStack
         .onChange(of: crewVM.crew?.id) { _, crewId in
             guard let crewId else { return }
             Task { await customQuestVM.loadActiveQuest(crewId: crewId) }

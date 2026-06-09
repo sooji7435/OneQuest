@@ -11,7 +11,6 @@ class AuthViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var error: String?
 
-    // 앱 시작 시 저장된 세션 복원
     init() {
         restoreSession()
     }
@@ -21,13 +20,9 @@ class AuthViewModel: ObservableObject {
     // MARK: - 세션 복원 (앱 재시작 시)
 
     private func restoreSession() {
-        // 카카오 토큰이 유효하면 유저 정보 다시 fetch
         if AuthApi.hasToken() {
             UserApi.shared.accessTokenInfo { [weak self] _, error in
-                if error != nil {
-                    // 토큰 만료 → 재로그인 필요
-                    return
-                }
+                if error != nil { return }
                 Task { @MainActor in
                     await self?.fetchKakaoUserAndUpsert()
                 }
@@ -44,14 +39,18 @@ class AuthViewModel: ObservableObject {
         if UserApi.isKakaoTalkLoginAvailable() {
             UserApi.shared.loginWithKakaoTalk { [weak self] _, err in
                 if let err {
-                    self?.handleError(err); return
+                    print("카카오 로그인 오류: \(err.localizedDescription)")
+                    self?.isLoading = false
+                    return
                 }
                 Task { @MainActor in await self?.fetchKakaoUserAndUpsert() }
             }
         } else {
             UserApi.shared.loginWithKakaoAccount { [weak self] _, err in
                 if let err {
-                    self?.handleError(err); return
+                    print("카카오 로그인 오류: \(err.localizedDescription)")
+                    self?.isLoading = false
+                    return
                 }
                 Task { @MainActor in await self?.fetchKakaoUserAndUpsert() }
             }
@@ -65,12 +64,12 @@ class AuthViewModel: ObservableObject {
             UserApi.shared.me { [weak self] user, err in
                 guard let self else { cont.resume(); return }
                 if let err {
-                    self.handleError(err)
+                    print("카카오 유저 정보 오류: \(err.localizedDescription)")
+                    self.isLoading = false
                     cont.resume(); return
                 }
                 guard let kakaoId  = user?.id,
                       let nickname = user?.kakaoAccount?.profile?.nickname else {
-                    self.error    = "카카오 사용자 정보를 가져올 수 없어요."
                     self.isLoading = false
                     cont.resume(); return
                 }
@@ -89,7 +88,6 @@ class AuthViewModel: ObservableObject {
 
     // MARK: - Supabase users 테이블 upsert
 
-    // streak_shields 등 서버 전용 필드를 덮어쓰지 않기 위해 별도 구조체 사용
     private struct UserUpsert: Encodable {
         let id: String
         let nickname: String
@@ -112,7 +110,6 @@ class AuthViewModel: ObservableObject {
                 .upsert(payload, onConflict: "id")
                 .execute()
 
-            // upsert 후 streak_shields 포함한 전체 유저 정보 조회
             let fetched: OQUser = try await supabase
                 .from("users")
                 .select()
@@ -122,7 +119,7 @@ class AuthViewModel: ObservableObject {
                 .value
             currentUser = fetched
         } catch {
-            self.error = error.localizedDescription
+            print("유저 upsert 오류: \(error)")
         }
         isLoading = false
     }
@@ -144,10 +141,5 @@ class AuthViewModel: ObservableObject {
         UserApi.shared.logout { [weak self] _ in
             self?.currentUser = nil
         }
-    }
-
-    private func handleError(_ err: Error) {
-        error     = err.localizedDescription
-        isLoading = false
     }
 }

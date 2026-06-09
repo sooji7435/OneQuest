@@ -18,7 +18,10 @@ struct HomeFeedRow: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     ForEach(crewVM.memberStatuses.filter(\.isDone)) { s in
-                        CertThumb(status: s)
+                        NavigationLink(value: s) {
+                            CertThumb(status: s)
+                        }
+                        .buttonStyle(.plain)
                     }
                     if !myDone {
                         Button { showCert = true } label: {

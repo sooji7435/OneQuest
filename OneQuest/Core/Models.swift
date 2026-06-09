@@ -88,7 +88,7 @@ struct OQCrewMember: Codable {
 
 // MARK: - Certification
 
-struct OQCertification: Codable, Identifiable {
+struct OQCertification: Codable, Identifiable, Hashable {
     let id: String
     let crewId: String
     let userId: String
@@ -130,9 +130,29 @@ struct OQCustomQuest: Codable, Identifiable {
     }
 }
 
+// MARK: - Comment
+
+struct OQComment: Codable, Identifiable {
+    let id: String
+    let certId: String
+    let userId: String
+    let nickname: String
+    let content: String
+    let createdAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case certId    = "cert_id"
+        case userId    = "user_id"
+        case nickname
+        case content
+        case createdAt = "created_at"
+    }
+}
+
 // MARK: - UI 합성 모델
 
-struct CrewMemberStatus: Identifiable {
+struct CrewMemberStatus: Identifiable, Hashable {
     let id: String              // userId
     let nickname: String
     let profileImage: String?
