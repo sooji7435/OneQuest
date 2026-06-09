@@ -30,20 +30,26 @@ actor NotificationService {
         center.add(UNNotificationRequest(identifier: "quest_reminder", content: content, trigger: trigger))
     }
 
-    // MARK: - 크루 전원 달성 알림 (Supabase Edge Function 호출)
-    // supabase/functions/notify-crew/index.ts 배포 필요
+    // MARK: - 크루원 인증 푸시 알림 (Supabase Edge Function 호출)
 
-    /*
-    func notifyCrewAllDone(crewId: String) async {
-        guard let url = URL(string: "\(supabase.supabaseURL)/functions/v1/notify-crew") else { return }
+    func notifyCert(crewId: String, certifierNickname: String, excludeUserId: String) async {
+        guard
+            let urlStr  = Bundle.main.infoDictionary?["SUPABASE_URL"]      as? String,
+            let anonKey = Bundle.main.infoDictionary?["SUPABASE_ANON_KEY"] as? String,
+            let url     = URL(string: "\(urlStr)/functions/v1/notify-cert")
+        else { return }
+
         var req = URLRequest(url: url)
-        req.httpMethod  = "POST"
-        req.setValue("application/json",  forHTTPHeaderField: "Content-Type")
-        req.setValue("Bearer \(supabase.supabaseKey)", forHTTPHeaderField: "Authorization")
-        req.httpBody = try? JSONSerialization.data(withJSONObject: ["crewId": crewId])
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
+        req.httpBody = try? JSONSerialization.data(withJSONObject: [
+            "crewId":             crewId,
+            "certifierNickname":  certifierNickname,
+            "excludeUserId":      excludeUserId,
+        ])
         _ = try? await URLSession.shared.data(for: req)
     }
-     */
 }
 
 /*

@@ -8,6 +8,8 @@
 import StoreKit
 import SwiftUI
 import Combine
+internal import PostgREST
+import Supabase
 
 @MainActor
 class SubscriptionManager: ObservableObject {

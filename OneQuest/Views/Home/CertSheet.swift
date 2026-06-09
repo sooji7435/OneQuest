@@ -90,10 +90,11 @@ struct CertSheet: View {
         submitError  = nil
         do {
             try await crewVM.submitCertification(
-                userId:  userId,
-                questId: questId,
-                image:   selectedImage,
-                note:    note
+                userId:   userId,
+                questId:  questId,
+                image:    selectedImage,
+                note:     note,
+                nickname: authVM.currentUser?.nickname ?? "크루원"
             )
             dismiss()
             onDone()

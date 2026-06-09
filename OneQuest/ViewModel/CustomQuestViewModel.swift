@@ -6,6 +6,9 @@
 //
 
 import Foundation
+import Combine
+internal import PostgREST
+import Supabase
 
 @MainActor
 class CustomQuestViewModel: ObservableObject {

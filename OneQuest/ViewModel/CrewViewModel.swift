@@ -126,7 +126,7 @@ class CrewViewModel: ObservableObject {
 
     // MARK: - 인증 제출
 
-    func submitCertification(userId: String, questId: String, image: UIImage?, note: String) async throws {
+    func submitCertification(userId: String, questId: String, image: UIImage?, note: String, nickname: String) async throws {
         guard let crewId = crew?.id else { return }
 
         var imageUrl: String? = nil
@@ -150,6 +150,13 @@ class CrewViewModel: ObservableObject {
             .from("certifications")
             .upsert(cert, onConflict: "crew_id,user_id,date")
             .execute()
+
+        // 크루원들에게 푸시 알림
+        await NotificationService.shared.notifyCert(
+            crewId:            crewId,
+            certifierNickname: nickname,
+            excludeUserId:     userId
+        )
 
         // 제출 후 즉시 반영
         await loadTodayStatuses(crewId: crewId)
