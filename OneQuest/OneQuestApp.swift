@@ -5,10 +5,11 @@ import KakaoSDKAuth
 @main
 struct OneQuestApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
-    @StateObject private var authVM  = AuthViewModel()
-    @StateObject private var questVM = QuestViewModel()
-    @StateObject private var crewVM  = CrewViewModel()
-    @StateObject private var subVM   = SubscriptionManager()
+    @StateObject private var authVM        = AuthViewModel()
+    @StateObject private var questVM       = QuestViewModel()
+    @StateObject private var crewVM        = CrewViewModel()
+    @StateObject private var subVM         = SubscriptionManager()
+    @StateObject private var customQuestVM = CustomQuestViewModel()
 
     var body: some Scene {
         WindowGroup {
@@ -17,6 +18,7 @@ struct OneQuestApp: App {
                 .environmentObject(questVM)
                 .environmentObject(crewVM)
                 .environmentObject(subVM)
+                .environmentObject(customQuestVM)
                 .onOpenURL { url in
                     // 카카오 딥링크
                     if AuthApi.isKakaoTalkLoginUrl(url) {

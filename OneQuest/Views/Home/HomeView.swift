@@ -8,13 +8,18 @@
 import SwiftUI
 
 struct HomeView: View {
-    @EnvironmentObject var questVM: QuestViewModel
-    @EnvironmentObject var crewVM:  CrewViewModel
-    @EnvironmentObject var authVM:  AuthViewModel
+    @EnvironmentObject var questVM:       QuestViewModel
+    @EnvironmentObject var crewVM:        CrewViewModel
+    @EnvironmentObject var authVM:        AuthViewModel
+    @EnvironmentObject var customQuestVM: CustomQuestViewModel
     @Binding var showCert: Bool
 
     var myDone: Bool {
         crewVM.memberStatuses.first { $0.id == authVM.currentUser?.id }?.isDone == true
+    }
+
+    var isCreator: Bool {
+        crewVM.crew?.createdBy == authVM.currentUser?.id
     }
 
     var body: some View {
@@ -58,6 +63,14 @@ struct HomeView: View {
 
                     StreakCard(myDone: myDone)
 
+                    if let customQuest = customQuestVM.activeQuest {
+                        CustomQuestCard(
+                            quest:      customQuest,
+                            isCreator:  isCreator,
+                            onDeactivate: { Task { await customQuestVM.deactivateQuest() } }
+                        )
+                    }
+
                     if !crewVM.memberStatuses.isEmpty {
                         CrewStatusCard()
                         HomeFeedRow(showCert: $showCert, myDone: myDone)
@@ -67,10 +80,17 @@ struct HomeView: View {
             }
         }
         .background(Color.oqBg.ignoresSafeArea())
+        .onChange(of: crewVM.crew?.id) { _, crewId in
+            guard let crewId else { return }
+            Task { await customQuestVM.loadActiveQuest(crewId: crewId) }
+        }
         .refreshable {
             await questVM.fetchTodayQuest()
             if let uid = authVM.currentUser?.id {
                 await crewVM.loadMyCrew(userId: uid)
+            }
+            if let crewId = crewVM.crew?.id {
+                await customQuestVM.loadActiveQuest(crewId: crewId)
             }
         }
     }

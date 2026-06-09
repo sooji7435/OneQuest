@@ -8,14 +8,16 @@
 import SwiftUI
 
 struct CrewView: View {
-    @EnvironmentObject var crewVM:  CrewViewModel
-    @EnvironmentObject var authVM:  AuthViewModel
-    @EnvironmentObject var subVM:   SubscriptionManager
+    @EnvironmentObject var crewVM:        CrewViewModel
+    @EnvironmentObject var authVM:        AuthViewModel
+    @EnvironmentObject var subVM:         SubscriptionManager
+    @EnvironmentObject var customQuestVM: CustomQuestViewModel
 
-    @State private var showInvite   = false
-    @State private var showJoin     = false
-    @State private var showLeaveAlert = false
-    @State private var showPaywall  = false
+    @State private var showInvite      = false
+    @State private var showJoin        = false
+    @State private var showLeaveAlert  = false
+    @State private var showPaywall     = false
+    @State private var showCustomQuest = false
 
     private var inviteLocked: Bool {
         crewVM.memberStatuses.count >= SubscriptionManager.freeCrewLimit && !subVM.isPremium
@@ -93,6 +95,19 @@ struct CrewView: View {
                             }
                         }
 
+                        // 자체 퀘스트 (크루장 + 프리미엄)
+                        if isCreator {
+                            Button { subVM.isPremium ? (showCustomQuest = true) : (showPaywall = true) } label: {
+                                HStack(spacing: 6) {
+                                    Image(systemName: subVM.isPremium ? "flag.fill" : "lock.fill")
+                                    Text(subVM.isPremium ? "크루 퀘스트 만들기" : "크루 퀘스트 만들기 (프리미엄)").font(F.semi(15))
+                                }
+                                .foregroundColor(subVM.isPremium ? .oqGreen : .oqSub)
+                                .frame(maxWidth: .infinity).padding(.vertical, 14)
+                                .background(RoundedRectangle(cornerRadius: 14).stroke(subVM.isPremium ? Color.oqGreen : Color.oqSub, lineWidth: 1.5))
+                            }
+                        }
+
                         // 친구 초대
                         Button { inviteLocked ? (showPaywall = true) : (showInvite = true) } label: {
                             HStack(spacing: 6) {
@@ -125,6 +140,12 @@ struct CrewView: View {
         }
         .sheet(isPresented: $showPaywall) {
             PaywallView().environmentObject(subVM)
+        }
+        .sheet(isPresented: $showCustomQuest) {
+            CustomQuestSheet()
+                .environmentObject(customQuestVM)
+                .environmentObject(crewVM)
+                .environmentObject(authVM)
         }
         .sheet(isPresented: $showJoin) {
             JoinCrewSheet(isPresented: $showJoin).environmentObject(crewVM).environmentObject(authVM).environmentObject(subVM)

@@ -110,6 +110,26 @@ struct OQCertification: Codable, Identifiable {
     }
 }
 
+// MARK: - CustomQuest
+
+struct OQCustomQuest: Codable, Identifiable {
+    let id: String
+    let crewId: String
+    let createdBy: String
+    var title: String
+    var emoji: String
+    var subtitle: String?
+    var active: Bool
+    let createdAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, emoji, subtitle, active
+        case crewId    = "crew_id"
+        case createdBy = "created_by"
+        case createdAt = "created_at"
+    }
+}
+
 // MARK: - UI 합성 모델
 
 struct CrewMemberStatus: Identifiable {
