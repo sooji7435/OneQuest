@@ -45,7 +45,6 @@ struct HomeView: View {
                              */
                         }
                         Spacer()
-                        
                         Mascot(size: 50)
                             .padding(.horizontal)
                     }

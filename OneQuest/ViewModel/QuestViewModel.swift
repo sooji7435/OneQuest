@@ -24,19 +24,11 @@ class QuestViewModel: ObservableObject {
                 .value
 
             if var quest = quests.first {
-                var calendar = Calendar.current
-                calendar.timeZone = TimeZone(identifier: "Asia/Seoul")!
-                
-                // 오전 5:59:59 = 퀘스트 만료 (오전 6시에 바뀜)
-                let expiresAt = calendar.date(
-                    bySettingHour: 5, minute: 59, second: 59, of: Date()
-                )!
-                
-                // 이미 오전 6시 이후면 내일 5:59:59
+                let cal = DateHelper.calendar
+                let expiresAt = cal.date(bySettingHour: 5, minute: 59, second: 59, of: Date())!
                 quest.expiresAt = expiresAt < Date()
-                    ? calendar.date(byAdding: .day, value: 1, to: expiresAt)!
+                    ? cal.date(byAdding: .day, value: 1, to: expiresAt)!
                     : expiresAt
-                
                 todayQuest = quest
             }
 
@@ -65,15 +57,6 @@ class QuestViewModel: ObservableObject {
             Task { await self?.fetchTodayQuest() }
         }
     }
-
-    
-    static func todayString() -> String {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
-        f.timeZone = TimeZone(identifier: "Asia/Seoul")
-        return f.string(from: Date())
-    }
-     
 
     func remainingTime() -> String {
         guard let quest = todayQuest else { return "" }

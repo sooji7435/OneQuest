@@ -86,8 +86,7 @@ struct Avatar: View {
 
 struct Mascot: View {
     var size: CGFloat = 72
-    @State private var up = false
-    
+
     var body: some View {
         LottieView(animation: .named("Mascot"))
             .playing(loopMode: .loop)
@@ -98,8 +97,7 @@ struct Mascot: View {
 
 struct Cat: View {
     var size: CGFloat = 72
-    @State private var up = false
-    
+
     var body: some View {
         LottieView(animation: .named("Cat"))
             .playing(loopMode: .loop)
@@ -110,8 +108,7 @@ struct Cat: View {
 
 struct Rabbit: View {
     var size: CGFloat = 72
-    @State private var up = false
-    
+
     var body: some View {
         LottieView(animation: .named("Rabbit"))
             .playing(loopMode: .loop)

@@ -2,20 +2,6 @@ import Foundation
 import Combine
 import Supabase
 
-// Supabase에서 아래 SQL을 실행해서 테이블을 만들어야 합니다:
-//
-// create table comments (
-//   id          text primary key,
-//   cert_id     text references certifications(id) on delete cascade,
-//   user_id     text references users(id),
-//   nickname    text not null,
-//   content     text not null,
-//   created_at  timestamptz default now() not null
-// );
-// alter table comments enable row level security;
-// create policy "크루원 읽기" on comments for select using (true);
-// create policy "본인 쓰기"   on comments for insert with check (auth.uid()::text = user_id);
-
 @MainActor
 class FeedCommentViewModel: ObservableObject {
     @Published var comments: [OQComment] = []

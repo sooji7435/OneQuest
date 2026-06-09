@@ -156,25 +156,17 @@ struct HistoryView: View {
     // MARK: - 헬퍼
 
     private func makeDays() -> [Int] {
-        var cal = Calendar.current
-        cal.timeZone = TimeZone(identifier: "Asia/Seoul")!
+        let cal   = DateHelper.calendar
         var comps = DateComponents()
-        comps.year  = displayYear
-        comps.month = displayMonth
-        comps.day   = 1
+        comps.year = displayYear; comps.month = displayMonth; comps.day = 1
         guard let firstDay = cal.date(from: comps) else { return [] }
-
-        let weekday   = cal.component(.weekday, from: firstDay) - 1 // 0=일
+        let weekday     = cal.component(.weekday, from: firstDay) - 1
         let daysInMonth = cal.range(of: .day, in: .month, for: firstDay)?.count ?? 30
-
-        var days = Array(repeating: 0, count: weekday)
-        days += Array(1...daysInMonth)
-        return days
+        return Array(repeating: 0, count: weekday) + Array(1...daysInMonth)
     }
 
     private func todayComponents() -> (year: Int, month: Int, day: Int) {
-        var cal = Calendar.current
-        cal.timeZone = TimeZone(identifier: "Asia/Seoul")!
+        let cal = DateHelper.calendar
         let now = Date()
         return (cal.component(.year, from: now),
                 cal.component(.month, from: now),
@@ -183,10 +175,8 @@ struct HistoryView: View {
 
     private func isFutureDay(day: Int) -> Bool {
         let today = todayComponents()
-        if displayYear > today.year  { return true }
-        if displayYear < today.year  { return false }
-        if displayMonth > today.month { return true }
-        if displayMonth < today.month { return false }
+        if displayYear  != today.year  { return displayYear  > today.year }
+        if displayMonth != today.month { return displayMonth > today.month }
         return day > today.day
     }
 
@@ -197,11 +187,9 @@ struct HistoryView: View {
 
     private func shiftMonth(by value: Int) {
         var comps = DateComponents()
-        comps.year  = displayYear
-        comps.month = displayMonth + value
-        comps.day   = 1
-        if let date = Calendar.current.date(from: comps) {
-            let cal = Calendar.current
+        comps.year = displayYear; comps.month = displayMonth + value; comps.day = 1
+        if let date = DateHelper.calendar.date(from: comps) {
+            let cal      = DateHelper.calendar
             displayYear  = cal.component(.year,  from: date)
             displayMonth = cal.component(.month, from: date)
         }

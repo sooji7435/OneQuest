@@ -55,7 +55,7 @@ class CrewViewModel: ObservableObject {
     // MARK: - 오늘 인증 현황
 
     private func loadTodayStatuses(crewId: String) async {
-        let today = QuestViewModel.todayString()
+        let today = DateHelper.todayString()
         do {
             // 크루 멤버 전체
             let members: [OQCrewMember] = try await supabase
@@ -136,7 +136,7 @@ class CrewViewModel: ObservableObject {
             imageUrl = try await uploadImage(image, crewId: crewId, userId: userId)
         }
 
-        let today = QuestViewModel.todayString()
+        let today = DateHelper.todayString()
         let cert = OQCertification(
             id:          UUID().uuidString,
             crewId:      crewId,
@@ -173,7 +173,7 @@ class CrewViewModel: ObservableObject {
             throw NSError(domain: "OneQuest", code: -1,
                           userInfo: [NSLocalizedDescriptionKey: "이미지 변환 실패"])
         }
-        let today = QuestViewModel.todayString()
+        let today = DateHelper.todayString()
         let path  = "\(crewId)/\(today)/\(userId).jpg"
 
         try await supabase.storage
