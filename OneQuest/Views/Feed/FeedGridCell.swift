@@ -13,11 +13,20 @@ struct FeedGridCell: View {
         VStack(alignment: .leading, spacing: 6) {
             ZStack {
                 if let url = status.cert?.imageUrl {
-                    AsyncImage(url: URL(string: url)) { img in
-                        img.resizable().scaledToFill()
-                    } placeholder: { Color(hex: status.avatarColor).opacity(0.25) }
-                    .aspectRatio(1, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    AsyncImage(url: URL(string: url)) { phase in
+                        switch phase {
+                        case .success(let img):
+                            img.resizable()
+                                .scaledToFill()
+                                .frame(minWidth: 0, maxWidth: .infinity)
+                                .aspectRatio(1, contentMode: .fit)
+                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                        default:
+                            Color(hex: status.avatarColor).opacity(0.25)
+                                .aspectRatio(1, contentMode: .fit)
+                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                        }
+                    }
                 } else {
                     ZStack {
                         RoundedRectangle(cornerRadius: 14).fill(Color(hex: "EDECEA")).aspectRatio(1, contentMode: .fit)
