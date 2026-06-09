@@ -4,7 +4,18 @@ import Combine
 @MainActor
 class DeepLinkHandler: ObservableObject {
     static let shared = DeepLinkHandler()
-    @Published var pendingInviteCode: String?
+
+    private let key = "pendingInviteCode"
+
+    @Published var pendingInviteCode: String? {
+        didSet {
+            UserDefaults.standard.set(pendingInviteCode, forKey: key)
+        }
+    }
+
+    init() {
+        pendingInviteCode = UserDefaults.standard.string(forKey: key)
+    }
 
     // onequest://crew/join?code=ABC123
     func handle(_ url: URL) {

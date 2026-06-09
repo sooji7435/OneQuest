@@ -75,26 +75,25 @@ class CrewViewModel: ObservableObject {
 
             let certMap = Dictionary(uniqueKeysWithValues: certs.map { ($0.userId, $0) })
 
-            // 유저 정보 병합
-            var statuses: [CrewMemberStatus] = []
-            for m in members {
-                let user: OQUser? = try? await supabase
-                    .from("users")
-                    .select()
-                    .eq("id", value: m.userId)
-                    .single()
-                    .execute()
-                    .value
+            // 유저 정보 한 번에 조회
+            let userIds = members.map { $0.userId }
+            let users: [OQUser] = (try? await supabase
+                .from("users")
+                .select()
+                .in("id", values: userIds)
+                .execute()
+                .value) ?? []
+            let userMap = Dictionary(uniqueKeysWithValues: users.map { ($0.id, $0) })
 
-                statuses.append(CrewMemberStatus(
+            memberStatuses = members.map { m in
+                CrewMemberStatus(
                     id:           m.userId,
-                    nickname:     user?.nickname ?? "알 수 없음",
-                    profileImage: user?.profileImage,
+                    nickname:     userMap[m.userId]?.nickname ?? "알 수 없음",
+                    profileImage: userMap[m.userId]?.profileImage,
                     avatarColor:  avatarColor(for: m.userId),
                     cert:         certMap[m.userId]
-                ))
+                )
             }
-            memberStatuses = statuses
 
         } catch {
             print("상태 로드 실패: \(error)")
