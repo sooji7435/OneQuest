@@ -147,7 +147,8 @@ struct FeedDetailView: View {
         inputText = ""
         Task {
             await commentVM.post(certId: certId, userId: user.id,
-                                 nickname: user.nickname, content: text)
+                                 nickname: user.nickname, content: text,
+                                 certOwnerUserId: status.id)
         }
     }
 }

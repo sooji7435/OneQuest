@@ -36,6 +36,13 @@ class HistoryViewModel: ObservableObject {
         }
     }
 
+    // MARK: - 특정 날짜 인증 조회
+
+    func certification(year: Int, month: Int, day: Int) -> OQCertification? {
+        let key = String(format: "%04d-%02d-%02d", year, month, day)
+        return certifications.first { $0.date == key }
+    }
+
     // MARK: - 달 내 인증된 일자 (1~31 Set)
 
     func certifiedDays(year: Int, month: Int) -> Set<Int> {

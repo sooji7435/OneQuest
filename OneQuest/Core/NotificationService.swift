@@ -30,6 +30,27 @@ actor NotificationService {
         center.add(UNNotificationRequest(identifier: "quest_reminder", content: content, trigger: trigger))
     }
 
+    // MARK: - 댓글 푸시 알림
+
+    func notifyComment(certOwnerUserId: String, commenterId: String, commenterNickname: String) async {
+        guard
+            let urlStr  = Bundle.main.infoDictionary?["SUPABASE_URL"]      as? String,
+            let anonKey = Bundle.main.infoDictionary?["SUPABASE_ANON_KEY"] as? String,
+            let url     = URL(string: "\(urlStr)/functions/v1/notify-comment")
+        else { return }
+
+        var req = URLRequest(url: url)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
+        req.httpBody = try? JSONSerialization.data(withJSONObject: [
+            "certOwnerUserId":   certOwnerUserId,
+            "commenterId":       commenterId,
+            "commenterNickname": commenterNickname,
+        ])
+        _ = try? await URLSession.shared.data(for: req)
+    }
+
     // MARK: - 크루원 인증 푸시 알림 (Supabase Edge Function 호출)
 
     func notifyCert(crewId: String, certifierNickname: String, excludeUserId: String) async {

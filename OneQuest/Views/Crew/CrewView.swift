@@ -62,7 +62,7 @@ struct CrewView: View {
                                             .font(F.reg(13)).foregroundColor(.oqSub)
                                     }
                                     Spacer()
-                                    Mascot(size: 50)
+                                    Rabbit(size: 50)
                                     
                                     
                                 }

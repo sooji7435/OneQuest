@@ -13,6 +13,7 @@ struct HistoryView: View {
 
     @State private var displayYear: Int  = Calendar.current.component(.year,  from: Date())
     @State private var displayMonth: Int = Calendar.current.component(.month, from: Date())
+    @State private var selectedCert: OQCertification? = nil
 
     private let weekdays = ["일", "월", "화", "수", "목", "금", "토"]
     private let columns  = Array(repeating: GridItem(.flexible()), count: 7)
@@ -32,6 +33,9 @@ struct HistoryView: View {
         .task {
             guard let uid = authVM.currentUser?.id else { return }
             await historyVM.loadHistory(userId: uid)
+        }
+        .sheet(item: $selectedCert) { cert in
+            CertDetailSheet(cert: cert)
         }
     }
 
@@ -117,20 +121,27 @@ struct HistoryView: View {
                     let isToday = displayYear == today.year && displayMonth == today.month && day == today.day
                     let isFuture = isFutureDay(day: day)
 
-                    ZStack {
+                    Button {
                         if isCertified {
-                            Circle().fill(Color.oqGreen)
-                        } else if isToday {
-                            Circle().stroke(Color.oqGreen, lineWidth: 1.5)
+                            selectedCert = historyVM.certification(year: displayYear, month: displayMonth, day: day)
                         }
-                        Text("\(day)")
-                            .font(F.reg(14))
-                            .foregroundColor(
-                                isCertified ? .white :
-                                isFuture    ? Color.oqHair : .oqText
-                            )
+                    } label: {
+                        ZStack {
+                            if isCertified {
+                                Circle().fill(Color.oqGreen)
+                            } else if isToday {
+                                Circle().stroke(Color.oqGreen, lineWidth: 1.5)
+                            }
+                            Text("\(day)")
+                                .font(F.reg(14))
+                                .foregroundColor(
+                                    isCertified ? .white :
+                                    isFuture    ? Color.oqHair : .oqText
+                                )
+                        }
+                        .frame(height: 36)
                     }
-                    .frame(height: 36)
+                    .disabled(!isCertified)
                 }
             }
         }

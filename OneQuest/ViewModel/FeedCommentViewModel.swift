@@ -30,7 +30,7 @@ class FeedCommentViewModel: ObservableObject {
         subscribe(certId: certId)
     }
 
-    func post(certId: String, userId: String, nickname: String, content: String) async {
+    func post(certId: String, userId: String, nickname: String, content: String, certOwnerUserId: String) async {
         let comment = OQComment(
             id:        UUID().uuidString,
             certId:    certId,
@@ -41,6 +41,12 @@ class FeedCommentViewModel: ObservableObject {
         )
         do {
             try await supabase.from("comments").insert(comment).execute()
+            comments.append(comment)
+            await NotificationService.shared.notifyComment(
+                certOwnerUserId:   certOwnerUserId,
+                commenterId:       userId,
+                commenterNickname: nickname
+            )
         } catch {
             print("댓글 등록 실패: \(error)")
         }

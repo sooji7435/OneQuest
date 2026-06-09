@@ -108,6 +108,18 @@ struct Cat: View {
     }
 }
 
+struct Rabbit: View {
+    var size: CGFloat = 72
+    @State private var up = false
+    
+    var body: some View {
+        LottieView(animation: .named("Rabbit"))
+            .playing(loopMode: .loop)
+            .frame(width: 120, height: 120)
+        
+    }
+}
+
 // MARK: - Rounded Corner Helper
 
 extension View {
