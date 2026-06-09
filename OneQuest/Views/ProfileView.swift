@@ -38,9 +38,13 @@ struct ProfileView: View {
                     }
                     Card {
                         VStack(spacing: 0) {
-                            SettingRow(icon: "bell",                label: "알림 설정")
-                            Divider().padding(.leading, 50)
-                            SettingRow(icon: "lock.shield",         label: "개인정보 처리방침")
+                            Button {
+                                if let url = URL(string: UIApplication.openSettingsURLString) {
+                                    UIApplication.shared.open(url)
+                                }
+                            } label: {
+                                SettingRow(icon: "bell", label: "알림 설정")
+                            }
                             Divider().padding(.leading, 50)
                             SettingRow(icon: "square.and.arrow.up", label: "앱 공유하기")
                             Divider().padding(.leading, 50)
