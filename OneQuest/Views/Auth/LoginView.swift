@@ -6,17 +6,18 @@ struct LoginView: View {
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
-            VStack(spacing: 16) {
-                Text("OneQuest").font(F.logo(36)).foregroundColor(.oqText)
+            VStack(spacing: 12) {
+                HStack(spacing: 0) {
+                    Text("One").font(F.logoBlack(36)).foregroundColor(.oqText)
+                    Text("Quest").font(F.logoBlack(36)).foregroundColor(.oqGreen)
+                }
                 Text("작은 미션으로, 우리를 연결해.").font(F.reg(15)).foregroundColor(.oqSub)
             }
             Spacer()
             VStack(spacing: 12) {
                 Button(action: { authVM.loginWithKakao() }) {
                     HStack(spacing: 10) {
-                        // Assets에 kakao_logo 이미지 추가 필요
-                        // Image("kakao_logo").resizable().frame(width: 20, height: 20)
-                        Image(systemName: "message.fill")   // 임시 아이콘
+                        Image(systemName: "message.fill")
                             .foregroundColor(Color(hex: "3C1E1E"))
                         Text("카카오로 시작하기")
                             .font(F.semi(16))
