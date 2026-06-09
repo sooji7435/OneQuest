@@ -8,8 +8,11 @@
 import SwiftUI
 
 struct ProfileView: View {
-    @EnvironmentObject var authVM: AuthViewModel
-    @EnvironmentObject var crewVM: CrewViewModel
+    @EnvironmentObject var authVM:  AuthViewModel
+    @EnvironmentObject var crewVM:  CrewViewModel
+    @EnvironmentObject var subVM:   SubscriptionManager
+    @State private var showPaywall  = false
+
     var body: some View {
         NavigationView {
             ScrollView(showsIndicators: false) {
@@ -38,6 +41,24 @@ struct ProfileView: View {
                     }
                     Card {
                         VStack(spacing: 0) {
+                            if subVM.isPremium {
+                                NavigationLink(destination: HistoryView()) {
+                                    SettingRow(icon: "calendar", label: "인증 히스토리 & 통계")
+                                }
+                            } else {
+                                Button { showPaywall = true } label: {
+                                    HStack(spacing: 12) {
+                                        Image(systemName: "calendar")
+                                            .font(.system(size: 16)).foregroundColor(.oqSub).frame(width: 26)
+                                        Text("인증 히스토리 & 통계").font(F.reg(14)).foregroundColor(.oqSub)
+                                        Spacer()
+                                        Image(systemName: "lock.fill")
+                                            .font(.system(size: 12)).foregroundColor(.oqSub)
+                                    }
+                                    .padding(.horizontal, 16).padding(.vertical, 15)
+                                }
+                            }
+                            Divider().padding(.leading, 50)
                             Button {
                                 if let url = URL(string: UIApplication.openSettingsURLString) {
                                     UIApplication.shared.open(url)
@@ -65,6 +86,9 @@ struct ProfileView: View {
             }
             .background(Color.oqBg.ignoresSafeArea())
             .navigationTitle("내 정보").navigationBarTitleDisplayMode(.large)
+        }
+        .sheet(isPresented: $showPaywall) {
+            PaywallView().environmentObject(subVM)
         }
     }
 }
