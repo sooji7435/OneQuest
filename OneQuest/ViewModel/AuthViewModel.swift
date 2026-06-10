@@ -120,6 +120,7 @@ class AuthViewModel: ObservableObject {
             currentUser = fetched
         } catch {
             dlog("유저 upsert 오류: \(error)")
+            self.error = error.localizedDescription
         }
         isLoading = false
     }

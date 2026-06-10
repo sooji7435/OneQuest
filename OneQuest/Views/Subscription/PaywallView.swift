@@ -15,7 +15,6 @@ struct PaywallView: View {
     private let features: [(icon: String, title: String, desc: String)] = [
         ("person.3.fill",  "크루 인원 무제한",     "3명 제한 없이 친구 모두와 함께"),
         ("flag.fill",      "크루 자체 퀘스트",      "크루만의 특별한 퀘스트 만들기"),
-        ("chart.bar.fill", "인증 히스토리 & 통계",  "내 달성 기록을 한눈에 확인"),
         ("shield.fill",    "스트릭 보호권",          "하루 빠져도 연속 기록 유지"),
     ]
 

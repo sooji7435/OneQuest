@@ -28,6 +28,11 @@ struct LoginView: View {
                     .cornerRadius(14)
                 }
                 .disabled(authVM.isLoading)
+
+                if let err = authVM.error {
+                    Text(err).font(F.reg(11)).foregroundColor(.red)
+                        .multilineTextAlignment(.center)
+                }
             }
             .padding(.horizontal, 32).padding(.bottom, 52)
         }
