@@ -1,4 +1,5 @@
 import SwiftUI
+import AuthenticationServices
 
 struct LoginView: View {
     @EnvironmentObject var authVM: AuthViewModel
@@ -29,6 +30,16 @@ struct LoginView: View {
                 }
                 .disabled(authVM.isLoading)
 
+                SignInWithAppleButton(.signIn) { request in
+                    request.requestedScopes = [.fullName, .email]
+                } onCompletion: { result in
+                    authVM.handleAppleSignInResult(result)
+                }
+                .signInWithAppleButtonStyle(.white)
+                .frame(maxWidth: .infinity, maxHeight: 50)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .disabled(authVM.isLoading)
+
                 if let err = authVM.error {
                     Text(err).font(F.reg(11)).foregroundColor(.red)
                         .multilineTextAlignment(.center)
@@ -38,4 +49,9 @@ struct LoginView: View {
         }
         .background(Color.oqBg.ignoresSafeArea())
     }
+}
+
+#Preview {
+    LoginView()
+        .environmentObject(AuthViewModel())
 }

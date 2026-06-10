@@ -21,6 +21,10 @@
 		<string>kakaolink</string>
 		<string>kakaotalk</string>
 	</array>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ko</string>
+	</array>
 	<key>SUPABASE_ANON_KEY</key>
 	<string>sb_publishable_eOa76S3D3Eu8sL16nUW3Bw_LSk-OiGm</string>
 	<key>SUPABASE_URL</key>
