@@ -54,7 +54,7 @@ struct ProfileView: View {
                             }
                             Divider().padding(.leading, 50)
                             Button {
-                                if let url = URL(string: "https://bag-yunsu.github.io/onequest-privacy/") {
+                                if let url = URL(string: "https://github.com/bag-yunsu/onequest-privacy") {
                                     UIApplication.shared.open(url)
                                 }
                             } label: {
