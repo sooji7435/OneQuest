@@ -11,7 +11,8 @@ struct ProfileView: View {
     @EnvironmentObject var authVM:  AuthViewModel
     @EnvironmentObject var crewVM:  CrewViewModel
     @EnvironmentObject var subVM:   SubscriptionManager
-    @State private var showPaywall  = false
+    @State private var showPaywall       = false
+    @State private var showDeleteAlert   = false
 
     var body: some View {
         NavigationView {
@@ -77,6 +78,16 @@ struct ProfileView: View {
                                 }
                                 .padding(.horizontal, 16).padding(.vertical, 15)
                             }
+                            Divider().padding(.leading, 50)
+                            Button { showDeleteAlert = true } label: {
+                                HStack(spacing: 12) {
+                                    Image(systemName: "trash")
+                                        .font(.system(size: 16)).foregroundColor(.red).frame(width: 26)
+                                    Text("회원 탈퇴").font(F.reg(14)).foregroundColor(.red)
+                                    Spacer()
+                                }
+                                .padding(.horizontal, 16).padding(.vertical, 15)
+                            }
                         }
                     }
                     Spacer(minLength: 100)
@@ -85,6 +96,14 @@ struct ProfileView: View {
             }
             .background(Color.oqBg.ignoresSafeArea())
             .navigationTitle("내 정보").navigationBarTitleDisplayMode(.large)
+        }
+        .alert("회원 탈퇴", isPresented: $showDeleteAlert) {
+            Button("탈퇴하기", role: .destructive) {
+                Task { await authVM.deleteAccount() }
+            }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text("탈퇴 시 모든 퀘스트 기록과 크루 정보가 삭제되며 복구할 수 없어요.")
         }
         .sheet(isPresented: $showPaywall) {
             PaywallView().environmentObject(subVM).environmentObject(authVM)
