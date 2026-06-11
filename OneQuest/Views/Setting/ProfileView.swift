@@ -53,6 +53,14 @@ struct ProfileView: View {
                                 SettingRow(icon: "bell", label: "알림 설정")
                             }
                             Divider().padding(.leading, 50)
+                            Button {
+                                if let url = URL(string: "https://bag-yunsu.github.io/onequest-privacy/") {
+                                    UIApplication.shared.open(url)
+                                }
+                            } label: {
+                                SettingRow(icon: "lock.shield", label: "개인정보 처리방침")
+                            }
+                            Divider().padding(.leading, 50)
                             ShareLink(
                                 item: URL(string: "https://apps.apple.com/app/onequest")!,
                                 message: Text("OneQuest로 친구와 함께 하루 퀘스트를 달성해봐요! 🎯")
