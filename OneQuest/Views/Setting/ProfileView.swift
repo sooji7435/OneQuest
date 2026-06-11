@@ -63,7 +63,7 @@ struct ProfileView: View {
                             }
                             Divider().padding(.leading, 50)
                             ShareLink(
-                                item: URL(string: "https://apps.apple.com/app/onequest")!,
+                                item: URL(string: "https://apps.apple.com/app/id6778527878")!,
                                 message: Text("OneQuest로 친구와 함께 하루 퀘스트를 달성해봐요! 🎯")
                             ) {
                                 SettingRow(icon: "square.and.arrow.up", label: "앱 공유하기")
