@@ -1,6 +1,4 @@
 import SwiftUI
-import KakaoSDKCommon
-import KakaoSDKAuth
 
 @main
 struct OneQuestApp: App {
@@ -20,9 +18,9 @@ struct OneQuestApp: App {
                 .environmentObject(subVM)
                 .environmentObject(customQuestVM)
                 .onOpenURL { url in
-                    // 카카오 딥링크
-                    if AuthApi.isKakaoTalkLoginUrl(url) {
-                        _ = AuthController.handleOpenUrl(url: url)
+                    if url.host == "login-callback" {
+                        // Supabase OAuth 콜백 (카카오)
+                        Task { await authVM.handleOAuthCallback(url) }
                     } else {
                         // 크루 초대 딥링크: onequest://crew/join?code=ABC123
                         DeepLinkHandler.shared.handle(url)
@@ -39,10 +37,6 @@ class AppDelegate: NSObject, UIApplicationDelegate,
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-
-        // 카카오 SDK 초기화
-        let kakaoKey = Bundle.main.infoDictionary?["KAKAO_NATIVE_APP_KEY"] as? String ?? ""
-        KakaoSDK.initSDK(appKey: kakaoKey)
 
         // 푸시 알림 권한 + 등록
         UNUserNotificationCenter.current().delegate = self
