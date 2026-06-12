@@ -37,7 +37,10 @@ class AuthViewModel: ObservableObject {
         }
     }
 
-    // MARK: - 카카오 로그인 (Supabase OAuth)
+    // MARK: - 카카오 로그인 (ASWebAuthenticationSession)
+
+    private let authContext = KakaoAuthContext()
+    private var webAuthSession: ASWebAuthenticationSession?
 
     func loginWithKakao() async {
         isLoading = true
@@ -46,7 +49,26 @@ class AuthViewModel: ObservableObject {
             try await supabase.auth.signInWithOAuth(
                 provider: .kakao,
                 redirectTo: URL(string: "onequest://login-callback")!
-            )
+            ) { [weak self] url in
+                guard let self else { return }
+                await withCheckedContinuation { continuation in
+                    DispatchQueue.main.async {
+                        let session = ASWebAuthenticationSession(
+                            url: url,
+                            callbackURLScheme: "onequest"
+                        ) { callbackURL, _ in
+                            if let callbackURL {
+                                Task { try? await supabase.auth.session(from: callbackURL) }
+                            }
+                            continuation.resume()
+                        }
+                        session.presentationContextProvider = self.authContext
+                        session.prefersEphemeralWebBrowserSession = false
+                        self.webAuthSession = session
+                        session.start()
+                    }
+                }
+            }
         } catch {
             self.error = error.localizedDescription
             isLoading = false
@@ -175,5 +197,16 @@ class AuthViewModel: ObservableObject {
             dlog("회원 탈퇴 오류: \(error)")
         }
         logout()
+    }
+}
+
+// MARK: - ASWebAuthenticationSession 컨텍스트
+
+private class KakaoAuthContext: NSObject, ASWebAuthenticationPresentationContextProviding {
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first { $0.isKeyWindow } ?? UIWindow()
     }
 }
