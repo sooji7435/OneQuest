@@ -34,10 +34,25 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
+    // 내가 만든 크루 조회
+    const { data: myCrews } = await supabaseAdmin
+      .from("crews")
+      .select("id")
+      .eq("created_by", uid);
+
+    if (myCrews && myCrews.length > 0) {
+      const myCrewIds = myCrews.map((c: any) => c.id);
+      // 크루장인 크루의 모든 멤버 제거 후 크루 해체
+      await supabaseAdmin.from("crew_members").delete().in("crew_id", myCrewIds).throwOnError();
+      await supabaseAdmin.from("crews").delete().in("id", myCrewIds).throwOnError();
+    }
+
+    // 크루원으로 가입한 크루에서만 탈퇴
+    await supabaseAdmin.from("crew_members").delete().eq("user_id", uid).throwOnError();
+
     await supabaseAdmin.from("comments").delete().eq("user_id", uid).throwOnError();
     await supabaseAdmin.from("certifications").delete().eq("user_id", uid).throwOnError();
     await supabaseAdmin.from("custom_quests").delete().eq("user_id", uid).throwOnError();
-    await supabaseAdmin.from("crew_members").delete().eq("user_id", uid).throwOnError();
     await supabaseAdmin.from("users").delete().eq("id", uid).throwOnError();
 
     // auth 계정 완전 삭제
