@@ -130,6 +130,7 @@ class AuthViewModel: ObservableObject {
             currentUser = fetched
         } catch {
             dlog("유저 조회/생성 오류: \(error)")
+            self.error = "유저 생성 오류: \(error.localizedDescription)"
         }
         isLoading = false
     }
