@@ -26,7 +26,16 @@ Deno.serve(async (req) => {
       });
     }
 
-    const uid = user.id;
+    const authUid = user.id; // Supabase auth UUID (auth.admin.deleteUser용)
+
+    // Swift에서 전달한 public.users.id (kakao_XXXXXXXXXX 형식)
+    const { userId } = await req.json();
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "userId required" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
 
     // service_role key로 데이터 및 auth 계정 삭제
     const supabaseAdmin = createClient(
@@ -38,7 +47,7 @@ Deno.serve(async (req) => {
     const { data: myCrews } = await supabaseAdmin
       .from("crews")
       .select("id")
-      .eq("created_by", uid);
+      .eq("created_by", userId);
 
     if (myCrews && myCrews.length > 0) {
       const myCrewIds = myCrews.map((c: any) => c.id);
@@ -49,15 +58,15 @@ Deno.serve(async (req) => {
     }
 
     // 크루원으로 가입한 크루에서만 탈퇴
-    await supabaseAdmin.from("crew_members").delete().eq("user_id", uid).throwOnError();
+    await supabaseAdmin.from("crew_members").delete().eq("user_id", userId).throwOnError();
 
-    await supabaseAdmin.from("comments").delete().eq("user_id", uid).throwOnError();
-    await supabaseAdmin.from("certifications").delete().eq("user_id", uid).throwOnError();
-    await supabaseAdmin.from("custom_quests").delete().eq("user_id", uid).throwOnError();
-    await supabaseAdmin.from("users").delete().eq("id", uid).throwOnError();
+    await supabaseAdmin.from("comments").delete().eq("user_id", userId).throwOnError();
+    await supabaseAdmin.from("certifications").delete().eq("user_id", userId).throwOnError();
+    await supabaseAdmin.from("custom_quests").delete().eq("user_id", userId).throwOnError();
+    await supabaseAdmin.from("users").delete().eq("id", userId).throwOnError();
 
     // auth 계정 완전 삭제
-    const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(uid);
+    const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(authUid);
     if (deleteError) throw deleteError;
 
     return new Response(JSON.stringify({ ok: true }), {
