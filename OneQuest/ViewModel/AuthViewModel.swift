@@ -49,24 +49,25 @@ class AuthViewModel: ObservableObject {
             try await supabase.auth.signInWithOAuth(
                 provider: .kakao,
                 redirectTo: URL(string: "onequest://login-callback")!
-            ) { [weak self] url in
-                guard let self else { return }
-                await withCheckedContinuation { continuation in
-                    DispatchQueue.main.async {
-                        let session = ASWebAuthenticationSession(
-                            url: url,
-                            callbackURLScheme: "onequest"
-                        ) { callbackURL, _ in
-                            if let callbackURL {
-                                Task { try? await supabase.auth.session(from: callbackURL) }
-                            }
-                            continuation.resume()
+            ) { [weak self] url -> URL in
+                guard let self else { throw URLError(.unknown) }
+                return try await withCheckedThrowingContinuation { continuation in
+                    let session = ASWebAuthenticationSession(
+                        url: url,
+                        callbackURLScheme: "onequest"
+                    ) { callbackURL, error in
+                        if let error {
+                            continuation.resume(throwing: error)
+                        } else if let callbackURL {
+                            continuation.resume(returning: callbackURL)
+                        } else {
+                            continuation.resume(throwing: URLError(.badURL))
                         }
-                        session.presentationContextProvider = self.authContext
-                        session.prefersEphemeralWebBrowserSession = false
-                        self.webAuthSession = session
-                        session.start()
                     }
+                    session.presentationContextProvider = self.authContext
+                    session.prefersEphemeralWebBrowserSession = false
+                    self.webAuthSession = session
+                    session.start()
                 }
             }
         } catch {
