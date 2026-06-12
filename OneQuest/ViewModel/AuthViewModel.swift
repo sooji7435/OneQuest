@@ -133,6 +133,28 @@ class AuthViewModel: ObservableObject {
         isLoading = false
     }
 
+    // MARK: - 프로필 업데이트
+
+    func updateProfile(nickname: String, image: UIImage?) async throws {
+        guard let uid = currentUser?.id else { return }
+
+        var imageUrl: String? = nil
+        if let image, let data = image.jpegData(compressionQuality: 0.8) {
+            let path = "\(uid)/avatar.jpg"
+            try await supabase.storage
+                .from("profiles")
+                .upload(path, data: data, options: FileOptions(contentType: "image/jpeg", upsert: true))
+            imageUrl = try supabase.storage.from("profiles").getPublicURL(path: path).absoluteString
+        }
+
+        var updates: [String: String] = ["nickname": nickname]
+        if let imageUrl { updates["profile_image"] = imageUrl }
+
+        try await supabase.from("users").update(updates).eq("id", value: uid).execute()
+        currentUser?.nickname = nickname
+        if let imageUrl { currentUser?.profileImage = imageUrl }
+    }
+
     // MARK: - FCM 토큰 저장
 
     func updateDeviceToken(_ token: String) async {

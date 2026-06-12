@@ -13,6 +13,7 @@ struct ProfileView: View {
     @EnvironmentObject var subVM:   SubscriptionManager
     @State private var showPaywall       = false
     @State private var showDeleteAlert   = false
+    @State private var showEditProfile   = false
 
     var body: some View {
         NavigationView {
@@ -20,15 +21,25 @@ struct ProfileView: View {
                 VStack(spacing: 14) {
                     Card {
                         VStack(spacing: 16) {
-                            if let url = authVM.currentUser?.profileImage {
-                                AsyncImage(url: URL(string: url)) { img in
-                                    img.resizable().scaledToFill()
-                                } placeholder: {
+                            ZStack(alignment: .bottomTrailing) {
+                                if let url = authVM.currentUser?.profileImage {
+                                    AsyncImage(url: URL(string: url)) { img in
+                                        img.resizable().scaledToFill()
+                                    } placeholder: {
+                                        Avatar(name: authVM.currentUser?.nickname ?? "나", color: .oqGreen, size: 76)
+                                    }
+                                    .frame(width: 76, height: 76).clipShape(Circle())
+                                } else {
                                     Avatar(name: authVM.currentUser?.nickname ?? "나", color: .oqGreen, size: 76)
                                 }
-                                .frame(width: 76, height: 76).clipShape(Circle())
-                            } else {
-                                Avatar(name: authVM.currentUser?.nickname ?? "나", color: .oqGreen, size: 76)
+                                Button { showEditProfile = true } label: {
+                                    Image(systemName: "pencil")
+                                        .font(.system(size: 11, weight: .bold))
+                                        .foregroundColor(.white)
+                                        .padding(5)
+                                        .background(Color.oqGreen)
+                                        .clipShape(Circle())
+                                }
                             }
                             Text(authVM.currentUser?.nickname ?? "").font(F.bold(20)).foregroundColor(.oqText)
                             Divider()
@@ -104,6 +115,9 @@ struct ProfileView: View {
             Button("취소", role: .cancel) {}
         } message: {
             Text("탈퇴 시 모든 퀘스트 기록과 크루 정보가 삭제되며 복구할 수 없어요.")
+        }
+        .sheet(isPresented: $showEditProfile) {
+            EditProfileSheet().environmentObject(authVM)
         }
         .sheet(isPresented: $showPaywall) {
             PaywallView().environmentObject(subVM).environmentObject(authVM)
