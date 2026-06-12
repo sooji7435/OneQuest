@@ -101,23 +101,35 @@ class AuthViewModel: ObservableObject {
     // MARK: - 유저 조회 또는 생성
 
     // DB 트리거가 auth.users 생성 시 자동으로 public.users에 삽입
+    // 트리거가 안 탄 경우(기존 auth 유저) 폴백으로 직접 생성
     private func fetchOrCreateUser(uid: String, metadata: [String: AnyJSON]) async {
         do {
+            if let fetched: OQUser = try? await supabase
+                .from("users").select().eq("id", value: uid).single().execute().value {
+                currentUser = fetched
+                isLoading = false
+                return
+            }
+
+            // public.users에 없으면 직접 생성 (RLS 비활성화 상태)
+            let nickname = metadata["full_name"]?.stringValue
+                ?? metadata["name"]?.stringValue
+                ?? UserDefaults.standard.string(forKey: "appleFallbackNickname")
+                ?? "사용자"
+            let profileImage = metadata["avatar_url"]?.stringValue
+            UserDefaults.standard.removeObject(forKey: "appleFallbackNickname")
+
+            try await supabase.from("users").upsert([
+                "id": uid,
+                "nickname": nickname,
+                "created_at": ISO8601DateFormatter().string(from: Date())
+            ] as [String: String], onConflict: "id").execute()
+
             let fetched: OQUser = try await supabase
                 .from("users").select().eq("id", value: uid).single().execute().value
             currentUser = fetched
-
-            // Apple 최초 로그인 시 이름 업데이트
-            if let appleName = UserDefaults.standard.string(forKey: "appleFallbackNickname") {
-                try? await supabase.from("users")
-                    .update(["nickname": appleName])
-                    .eq("id", value: uid)
-                    .execute()
-                UserDefaults.standard.removeObject(forKey: "appleFallbackNickname")
-                currentUser?.nickname = appleName
-            }
         } catch {
-            dlog("유저 조회 오류: \(error)")
+            dlog("유저 조회/생성 오류: \(error)")
         }
         isLoading = false
     }
