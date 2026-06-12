@@ -65,15 +65,15 @@ class AuthViewModel: ObservableObject {
             error = nil
             Task {
                 do {
-                    try await supabase.auth.signInWithIdToken(
-                        credentials: .init(provider: .apple, idToken: identityToken)
-                    )
-                    // Apple은 최초 로그인 시에만 이름 제공 → fallback으로 저장
+                    // signInWithIdToken 전에 저장해야 authStateChanges에서 사용 가능
                     let name = [credential.fullName?.familyName, credential.fullName?.givenName]
                         .compactMap { $0 }.joined()
                     if !name.isEmpty {
                         UserDefaults.standard.set(name, forKey: "appleFallbackNickname")
                     }
+                    try await supabase.auth.signInWithIdToken(
+                        credentials: .init(provider: .apple, idToken: identityToken)
+                    )
                 } catch {
                     self.error = error.localizedDescription
                     isLoading = false
