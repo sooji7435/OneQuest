@@ -215,13 +215,8 @@ class AuthViewModel: ObservableObject {
     // MARK: - 회원 탈퇴
 
     func deleteAccount() async {
-        guard let uid = currentUser?.id else { return }
         do {
-            try await supabase.from("comments").delete().eq("user_id", value: uid).execute()
-            try await supabase.from("certifications").delete().eq("user_id", value: uid).execute()
-            try await supabase.from("custom_quests").delete().eq("user_id", value: uid).execute()
-            try await supabase.from("crew_members").delete().eq("user_id", value: uid).execute()
-            try await supabase.from("users").delete().eq("id", value: uid).execute()
+            try await supabase.functions.invoke("delete-user", options: .init())
         } catch {
             dlog("회원 탈퇴 오류: \(error)")
         }
