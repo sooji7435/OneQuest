@@ -123,50 +123,24 @@ class AuthViewModel: ObservableObject {
 
     // MARK: - 유저 조회 또는 생성
 
+    // DB 트리거가 auth.users 생성 시 자동으로 public.users에 삽입
     private func fetchOrCreateUser(uid: String, metadata: [String: AnyJSON]) async {
         do {
-            if let fetched: OQUser = try? await supabase
-                .from("users").select().eq("id", value: uid).single().execute().value {
-                currentUser = fetched
-                isLoading = false
-                return
-            }
-            // 신규 유저
-            let nickname = metadata["full_name"]?.stringValue
-                ?? metadata["name"]?.stringValue
-                ?? UserDefaults.standard.string(forKey: "appleFallbackNickname")
-                ?? "사용자"
-            let profileImage = metadata["avatar_url"]?.stringValue
-            UserDefaults.standard.removeObject(forKey: "appleFallbackNickname")
-            await upsertUser(uid: uid, nickname: nickname, profileImage: profileImage)
-        }
-    }
-
-    // MARK: - Supabase users 테이블 upsert
-
-    private struct UserUpsert: Encodable {
-        let id: String
-        let nickname: String
-        let profileImage: String?
-        let createdAt: Date
-        enum CodingKeys: String, CodingKey {
-            case id, nickname
-            case profileImage = "profile_image"
-            case createdAt    = "created_at"
-        }
-    }
-
-    private func upsertUser(uid: String, nickname: String, profileImage: String?) async {
-        let payload = UserUpsert(id: uid, nickname: nickname,
-                                 profileImage: profileImage, createdAt: Date())
-        do {
-            try await supabase.from("users").upsert(payload, onConflict: "id").execute()
             let fetched: OQUser = try await supabase
                 .from("users").select().eq("id", value: uid).single().execute().value
             currentUser = fetched
+
+            // Apple 최초 로그인 시 이름 업데이트
+            if let appleName = UserDefaults.standard.string(forKey: "appleFallbackNickname") {
+                try? await supabase.from("users")
+                    .update(["nickname": appleName])
+                    .eq("id", value: uid)
+                    .execute()
+                UserDefaults.standard.removeObject(forKey: "appleFallbackNickname")
+                currentUser?.nickname = appleName
+            }
         } catch {
-            dlog("유저 upsert 오류: \(error)")
-            self.error = error.localizedDescription
+            dlog("유저 조회 오류: \(error)")
         }
         isLoading = false
     }
