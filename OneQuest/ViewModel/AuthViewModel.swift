@@ -37,10 +37,7 @@ class AuthViewModel: ObservableObject {
         }
     }
 
-    // MARK: - 카카오 로그인 (ASWebAuthenticationSession)
-
-    private let authContext = KakaoAuthContext()
-    private var webAuthSession: ASWebAuthenticationSession?
+    // MARK: - 카카오 로그인 (Supabase OAuth)
 
     func loginWithKakao() async {
         isLoading = true
@@ -49,27 +46,7 @@ class AuthViewModel: ObservableObject {
             try await supabase.auth.signInWithOAuth(
                 provider: .kakao,
                 redirectTo: URL(string: "onequest://login-callback")!
-            ) { [weak self] url -> URL in
-                guard let self else { throw URLError(.unknown) }
-                return try await withCheckedThrowingContinuation { continuation in
-                    let session = ASWebAuthenticationSession(
-                        url: url,
-                        callbackURLScheme: "onequest"
-                    ) { callbackURL, error in
-                        if let error {
-                            continuation.resume(throwing: error)
-                        } else if let callbackURL {
-                            continuation.resume(returning: callbackURL)
-                        } else {
-                            continuation.resume(throwing: URLError(.badURL))
-                        }
-                    }
-                    session.presentationContextProvider = self.authContext
-                    session.prefersEphemeralWebBrowserSession = false
-                    self.webAuthSession = session
-                    session.start()
-                }
-            }
+            )
         } catch {
             self.error = error.localizedDescription
             isLoading = false
@@ -172,16 +149,5 @@ class AuthViewModel: ObservableObject {
             dlog("회원 탈퇴 오류: \(error)")
         }
         logout()
-    }
-}
-
-// MARK: - ASWebAuthenticationSession 컨텍스트
-
-private class KakaoAuthContext: NSObject, ASWebAuthenticationPresentationContextProviding {
-    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap { $0.windows }
-            .first { $0.isKeyWindow } ?? UIWindow()
     }
 }
