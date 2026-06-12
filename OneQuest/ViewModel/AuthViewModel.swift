@@ -68,8 +68,7 @@ class AuthViewModel: ObservableObject {
                     try await supabase.auth.signInWithIdToken(
                         credentials: .init(provider: .apple, idToken: identityToken)
                     )
-                    // listenAuthState에서 signedIn 이벤트로 유저 생성 처리됨
-                    // Apple 이름은 최초 로그인 시에만 제공되므로 fallback으로 저장
+                    // Apple은 최초 로그인 시에만 이름 제공 → fallback으로 저장
                     let name = [credential.fullName?.familyName, credential.fullName?.givenName]
                         .compactMap { $0 }.joined()
                     if !name.isEmpty {
@@ -100,10 +99,9 @@ class AuthViewModel: ObservableObject {
 
     // MARK: - 유저 조회 또는 생성
 
-    // DB 트리거가 auth.users 생성 시 자동으로 public.users에 삽입
-    // 트리거가 안 탄 경우(기존 auth 유저) 폴백으로 직접 생성
     private func fetchOrCreateUser(uid: String, metadata: [String: AnyJSON]) async {
         do {
+            // 기존 유저 조회
             if let fetched: OQUser = try? await supabase
                 .from("users").select().eq("id", value: uid).single().execute().value {
                 currentUser = fetched
@@ -111,7 +109,7 @@ class AuthViewModel: ObservableObject {
                 return
             }
 
-            // public.users에 없으면 직접 생성 (RLS 비활성화 상태)
+            // 신규 유저 생성
             let nickname = metadata["full_name"]?.stringValue
                 ?? metadata["name"]?.stringValue
                 ?? UserDefaults.standard.string(forKey: "appleFallbackNickname")
@@ -119,18 +117,18 @@ class AuthViewModel: ObservableObject {
             let profileImage = metadata["avatar_url"]?.stringValue
             UserDefaults.standard.removeObject(forKey: "appleFallbackNickname")
 
-            try await supabase.from("users").upsert([
-                "id": uid,
-                "nickname": nickname,
-                "created_at": ISO8601DateFormatter().string(from: Date())
-            ] as [String: String], onConflict: "id").execute()
+            var payload: [String: String] = ["id": uid, "nickname": nickname]
+            if let profileImage { payload["profile_image"] = profileImage }
+
+            try await supabase.from("users")
+                .upsert(payload, onConflict: "id")
+                .execute()
 
             let fetched: OQUser = try await supabase
                 .from("users").select().eq("id", value: uid).single().execute().value
             currentUser = fetched
         } catch {
             dlog("유저 조회/생성 오류: \(error)")
-            self.error = "유저 생성 오류: \(error.localizedDescription)"
         }
         isLoading = false
     }

@@ -300,29 +300,17 @@ class CrewViewModel: ObservableObject {
     
     func disbandCrew(userId: String) async {
         guard let crewId = crew?.id,
-              crew?.createdBy == userId else {  // 앱에서 크루장 검증
+              crew?.createdBy == userId else {
             dlog("❌ 크루장만 해체 가능")
             return
         }
-        
         do {
-            try await supabase
-                .from("crew_members")
-                .delete()
-                .eq("crew_id", value: crewId)
-                .execute()
-            
-            try await supabase
-                .from("crews")
-                .delete()
-                .eq("id", value: crewId)
-                .execute()
-            
+            // crews 삭제 → CASCADE로 crew_members, certifications 자동 삭제
+            try await supabase.from("crews").delete().eq("id", value: crewId).execute()
             crew = nil
             memberStatuses = []
             await realtimeChannel?.unsubscribe()
             realtimeChannel = nil
-            
         } catch {
             dlog("❌ 크루 해체 실패: \(error)")
         }
