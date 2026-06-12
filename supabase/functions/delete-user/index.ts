@@ -42,7 +42,8 @@ Deno.serve(async (req) => {
 
     if (myCrews && myCrews.length > 0) {
       const myCrewIds = myCrews.map((c: any) => c.id);
-      // 크루장인 크루의 모든 멤버 제거 후 크루 해체
+      // 크루장인 크루의 인증 기록, 멤버, 크루 모두 삭제
+      await supabaseAdmin.from("certifications").delete().in("crew_id", myCrewIds).throwOnError();
       await supabaseAdmin.from("crew_members").delete().in("crew_id", myCrewIds).throwOnError();
       await supabaseAdmin.from("crews").delete().in("id", myCrewIds).throwOnError();
     }
