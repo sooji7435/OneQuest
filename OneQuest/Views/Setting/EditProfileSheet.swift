@@ -107,7 +107,7 @@ struct EditProfileSheet: View {
             try await authVM.updateProfile(nickname: trimmed, image: selectedImage)
             dismiss()
         } catch {
-            errorMessage = "저장에 실패했어요. 다시 시도해주세요."
+            errorMessage = error.localizedDescription
         }
         isLoading = false
     }
