@@ -141,7 +141,7 @@ struct QRSheet: View {
         id: "preview-crew",
         name: "우리의 크루",
         inviteCode: "ABC123",
-        createdBy: "kakao_123",
+        createdBy: "00000000-0000-0000-0000-000000000000",
         createdAt: Date()
     ))
 }

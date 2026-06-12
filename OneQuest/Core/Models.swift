@@ -3,7 +3,7 @@ import Foundation
 // MARK: - User
 
 struct OQUser: Codable, Identifiable {
-    let id: String              // kakao_12345678
+    let id: String              // Supabase auth UUID
     var nickname: String
     var profileImage: String?
     var deviceToken: String?

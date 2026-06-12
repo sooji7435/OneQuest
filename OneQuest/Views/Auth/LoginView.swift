@@ -16,7 +16,7 @@ struct LoginView: View {
             }
             Spacer()
             VStack(spacing: 12) {
-                Button(action: { authVM.loginWithKakao() }) {
+                Button(action: { Task { await authVM.loginWithKakao() } }) {
                     HStack(spacing: 10) {
                         Image(systemName: "message.fill")
                             .foregroundColor(Color(hex: "3C1E1E"))
