@@ -1,6 +1,7 @@
 import SwiftUI
 import Combine
 import AuthenticationServices
+import CryptoKit
 import Supabase
 
 @MainActor
@@ -8,6 +9,8 @@ class AuthViewModel: ObservableObject {
     @Published var currentUser: OQUser?
     @Published var isLoading = false
     @Published var error: String?
+
+    private var currentNonce: String?
 
     var isLoggedIn: Bool { currentUser != nil }
 
@@ -38,22 +41,45 @@ class AuthViewModel: ObservableObject {
     }
 
     // MARK: - 카카오 로그인 (Supabase OAuth)
+    // getOAuthSignInURL: PKCE verifier를 내부 저장 후 URL 반환
+    // Safari로 직접 열어야 ASWebAuthenticationSession의 iOS 26 presentationContext 버그를 우회할 수 있음
 
     func loginWithKakao() async {
         isLoading = true
         error = nil
         do {
-            try await supabase.auth.signInWithOAuth(
+            let url = try supabase.auth.getOAuthSignInURL(
                 provider: .kakao,
                 redirectTo: URL(string: "onequest://login-callback")!
             )
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
         } catch {
             self.error = error.localizedDescription
             isLoading = false
         }
     }
 
-    // MARK: - Apple 로그인
+    // MARK: - OAuth 딥링크 처리 (카카오 콜백)
+
+    func handleOAuthCallback(_ url: URL) async {
+        do {
+            try await supabase.auth.session(from: url)
+        } catch {
+            dlog("OAuth 콜백 처리 오류: \(error)")
+            isLoading = false
+        }
+    }
+
+    // MARK: - Apple 로그인 준비 (nonce 생성 후 request에 설정)
+
+    func prepareAppleSignInRequest(_ request: ASAuthorizationAppleIDRequest) {
+        let nonce = randomNonceString()
+        currentNonce = nonce
+        request.requestedScopes = [.fullName, .email]
+        request.nonce = sha256(nonce)
+    }
+
+    // MARK: - Apple 로그인 결과 처리
 
     func handleAppleSignInResult(_ result: Result<ASAuthorization, Error>) {
         switch result {
@@ -61,18 +87,18 @@ class AuthViewModel: ObservableObject {
             guard let credential = auth.credential as? ASAuthorizationAppleIDCredential,
                   let tokenData = credential.identityToken,
                   let identityToken = String(data: tokenData, encoding: .utf8) else { return }
+            let nonce = currentNonce
             isLoading = true
             error = nil
             Task {
                 do {
-                    // signInWithIdToken 전에 저장해야 authStateChanges에서 사용 가능
                     let name = [credential.fullName?.familyName, credential.fullName?.givenName]
                         .compactMap { $0 }.joined()
                     if !name.isEmpty {
                         UserDefaults.standard.set(name, forKey: "appleFallbackNickname")
                     }
                     try await supabase.auth.signInWithIdToken(
-                        credentials: .init(provider: .apple, idToken: identityToken)
+                        credentials: .init(provider: .apple, idToken: identityToken, nonce: nonce)
                     )
                 } catch {
                     self.error = error.localizedDescription
@@ -86,15 +112,32 @@ class AuthViewModel: ObservableObject {
         }
     }
 
-    // MARK: - OAuth 딥링크 처리 (카카오 콜백)
+    // MARK: - Nonce 생성 / SHA256 해시 (Apple Sign In 보안 요구사항)
 
-    func handleOAuthCallback(_ url: URL) async {
-        do {
-            try await supabase.auth.session(from: url)
-        } catch {
-            dlog("OAuth 콜백 처리 오류: \(error)")
-            isLoading = false
+    private func randomNonceString(length: Int = 32) -> String {
+        let charset = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
+        var result = ""
+        var remaining = length
+        while remaining > 0 {
+            let randoms: [UInt8] = (0..<16).map { _ in
+                var byte: UInt8 = 0
+                SecRandomCopyBytes(kSecRandomDefault, 1, &byte)
+                return byte
+            }
+            randoms.forEach { byte in
+                guard remaining > 0 else { return }
+                if byte < charset.count {
+                    result.append(charset[Int(byte)])
+                    remaining -= 1
+                }
+            }
         }
+        return result
+    }
+
+    private func sha256(_ input: String) -> String {
+        let hashed = SHA256.hash(data: Data(input.utf8))
+        return hashed.compactMap { String(format: "%02x", $0) }.joined()
     }
 
     // MARK: - 유저 조회 또는 생성

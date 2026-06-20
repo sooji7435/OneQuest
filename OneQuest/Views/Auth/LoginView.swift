@@ -31,7 +31,7 @@ struct LoginView: View {
                 .disabled(authVM.isLoading)
 
                 SignInWithAppleButton(.signIn) { request in
-                    request.requestedScopes = [.fullName, .email]
+                    authVM.prepareAppleSignInRequest(request)
                 } onCompletion: { result in
                     authVM.handleAppleSignInResult(result)
                 }
