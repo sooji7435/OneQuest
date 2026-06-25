@@ -47,7 +47,7 @@ struct CreateCrewSheet: View {
                             try await crewVM.createCrew(name: trimmed, userId: uid)
                             isPresented = false
                         } catch {
-                            self.error = "크루 생성에 실패했어요."
+                            self.error = "크루 생성 실패: \(error.localizedDescription)"
                         }
                         creating = false
                     }

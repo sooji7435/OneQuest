@@ -125,7 +125,7 @@ struct OQCustomQuest: Codable, Identifiable {
     enum CodingKeys: String, CodingKey {
         case id, title, emoji, subtitle, active
         case crewId    = "crew_id"
-        case createdBy = "created_by"
+        case createdBy = "user_id"
         case createdAt = "created_at"
     }
 }
