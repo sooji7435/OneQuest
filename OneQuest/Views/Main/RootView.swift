@@ -11,6 +11,7 @@ struct RootView: View {
     @EnvironmentObject var authVM:  AuthViewModel
     @EnvironmentObject var questVM: QuestViewModel
     @EnvironmentObject var crewVM:  CrewViewModel
+    @EnvironmentObject var subVM:   SubscriptionManager
     @StateObject private var deepLink = DeepLinkHandler.shared
 
     var body: some View {
@@ -40,6 +41,7 @@ struct RootView: View {
                 await crewVM.loadMyCrew(userId: uid)
             }
 
+            await subVM.checkSubscriptionStatus(userId: uid)
             await NotificationService.shared.requestPermission()
 
             if let quest = questVM.todayQuest {

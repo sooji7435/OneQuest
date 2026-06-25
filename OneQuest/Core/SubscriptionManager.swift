@@ -93,7 +93,7 @@ class SubscriptionManager: ObservableObject {
 
     // MARK: - 구독 상태 확인
 
-    func checkSubscriptionStatus() async {
+    func checkSubscriptionStatus(userId: String? = nil) async {
         var hasPremium = false
         for await result in Transaction.currentEntitlements {
             if case .verified(let transaction) = result,
@@ -103,7 +103,22 @@ class SubscriptionManager: ObservableObject {
                 break
             }
         }
+
+        if !hasPremium, let userId {
+            hasPremium = await checkServerPremium(userId: userId)
+        }
+
         isPremium = hasPremium
+    }
+
+    private func checkServerPremium(userId: String) async -> Bool {
+        struct Row: Decodable { let isPremium: Bool
+            enum CodingKeys: String, CodingKey { case isPremium = "is_premium" }
+        }
+        guard let row: Row = try? await supabase
+            .from("users").select("is_premium").eq("id", value: userId)
+            .single().execute().value else { return false }
+        return row.isPremium
     }
 
     // MARK: - 트랜잭션 리스너

@@ -29,6 +29,11 @@ struct StreakCard: View {
             guard let uid = authVM.currentUser?.id else { return }
             await streakVM.load(userId: uid)
         }
+        .onChange(of: subVM.isPremium) { _, premium in
+            if premium, let uid = authVM.currentUser?.id {
+                Task { await streakVM.load(userId: uid) }
+            }
+        }
     }
 
     // MARK: - 스트릭 섹션
