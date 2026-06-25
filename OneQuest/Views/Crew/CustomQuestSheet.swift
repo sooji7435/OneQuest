@@ -20,7 +20,7 @@ struct CustomQuestSheet: View {
     private var isValid: Bool { !emoji.isEmpty && !title.isEmpty }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 20) {
                     // 이모지 입력

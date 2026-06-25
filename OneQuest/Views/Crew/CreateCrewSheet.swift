@@ -17,7 +17,7 @@ struct CreateCrewSheet: View {
     @State private var error: String?
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             VStack(spacing: 20) {
                 Text("크루 이름을 정해주세요").font(F.reg(14)).foregroundColor(.oqSub)
 

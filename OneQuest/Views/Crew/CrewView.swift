@@ -30,7 +30,7 @@ struct CrewView: View {
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
                     if let errorMsg = crewVM.loadError {

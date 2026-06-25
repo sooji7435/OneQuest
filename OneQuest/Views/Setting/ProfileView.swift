@@ -16,7 +16,7 @@ struct ProfileView: View {
     @State private var showEditProfile   = false
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
                     Card {

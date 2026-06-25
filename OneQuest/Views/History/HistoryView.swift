@@ -211,7 +211,7 @@ private struct StatCell: View {
 }
 
 #Preview {
-    NavigationView {
+    NavigationStack {
         HistoryView()
             .environmentObject(AuthViewModel())
     }

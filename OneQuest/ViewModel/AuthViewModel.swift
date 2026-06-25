@@ -11,6 +11,8 @@ class AuthViewModel: ObservableObject {
     @Published var error: String?
 
     private var currentNonce: String?
+    private var authSession: ASWebAuthenticationSession?
+    private let authContextProvider = AuthContextProvider()
 
     var isLoggedIn: Bool { currentUser != nil }
 
@@ -40,9 +42,7 @@ class AuthViewModel: ObservableObject {
         }
     }
 
-    // MARK: - 카카오 로그인 (Supabase OAuth)
-    // getOAuthSignInURL: PKCE verifier를 내부 저장 후 URL 반환
-    // Safari로 직접 열어야 ASWebAuthenticationSession의 iOS 26 presentationContext 버그를 우회할 수 있음
+    // MARK: - 카카오 로그인 (Supabase OAuth + ASWebAuthenticationSession)
 
     func loginWithKakao() async {
         isLoading = true
@@ -52,10 +52,35 @@ class AuthViewModel: ObservableObject {
                 provider: .kakao,
                 redirectTo: URL(string: "onequest://login-callback")!
             )
-            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+
+            let callbackURL: URL = try await withCheckedThrowingContinuation { continuation in
+                let session = ASWebAuthenticationSession(
+                    url: url,
+                    callbackURLScheme: "onequest"
+                ) { url, error in
+                    if let url {
+                        continuation.resume(returning: url)
+                    } else if let error {
+                        continuation.resume(throwing: error)
+                    }
+                }
+                session.prefersEphemeralWebBrowserSession = false
+                session.presentationContextProvider = self.authContextProvider
+                self.authSession = session
+                session.start()
+            }
+
+            authSession = nil
+            try await supabase.auth.session(from: callbackURL)
         } catch {
-            self.error = error.localizedDescription
-            isLoading = false
+            authSession = nil
+            if let asError = error as? ASWebAuthenticationSessionError,
+               asError.code == .canceledLogin {
+                isLoading = false
+            } else {
+                self.error = error.localizedDescription
+                isLoading = false
+            }
         }
     }
 
@@ -225,5 +250,17 @@ class AuthViewModel: ObservableObject {
             dlog("회원 탈퇴 오류: \(error)")
         }
         logout()
+    }
+}
+
+// MARK: - ASWebAuthenticationSession Presentation Context
+
+private class AuthContextProvider: NSObject, ASWebAuthenticationPresentationContextProviding {
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = scene.windows.first(where: \.isKeyWindow) else {
+            return ASPresentationAnchor()
+        }
+        return window
     }
 }

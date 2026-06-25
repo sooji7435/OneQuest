@@ -17,7 +17,7 @@ struct CertSheet: View {
     @State private var submitError: String?
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             VStack(spacing: 20) {
                 // 사진 영역
                 Button { showSource = true } label: {

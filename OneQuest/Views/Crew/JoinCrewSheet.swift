@@ -16,7 +16,7 @@ struct JoinCrewSheet: View {
     @State private var joining = false
     @State private var showPaywall = false
     var body: some View {
-        NavigationView {
+        NavigationStack {
             VStack(spacing: 20) {
                 Text("초대 코드 6자리를 입력하세요").font(F.reg(14)).foregroundColor(.oqSub)
                 TextField("ABC123", text: $code)
