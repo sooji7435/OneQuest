@@ -22,7 +22,7 @@ struct JoinCrewSheet: View {
                 TextField("ABC123", text: $code)
                     .font(F.bold(28)).multilineTextAlignment(.center).textCase(.uppercase)
                     .padding(16).background(Color(hex: "F0EFE9")).cornerRadius(12)
-                    .onChange(of: code) { code = String($0.prefix(6)).uppercased() }
+                    .onChange(of: code) { _, newVal in code = String(newVal.prefix(6)).uppercased() }
                 if let err = crewVM.joinError {
                     Text(err).font(F.reg(12)).foregroundColor(.red)
                 }

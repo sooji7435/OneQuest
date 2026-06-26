@@ -26,7 +26,7 @@ struct CreateCrewSheet: View {
                     .padding(16)
                     .background(Color(hex: "F0EFEA"))
                     .cornerRadius(12)
-                    .onChange(of: name) { name = String($0.prefix(20)) }
+                    .onChange(of: name) { _, newVal in name = String(newVal.prefix(20)) }
 
                 Text("\(name.count)/20").font(F.reg(11)).foregroundColor(.oqSub)
                     .frame(maxWidth: .infinity, alignment: .trailing)

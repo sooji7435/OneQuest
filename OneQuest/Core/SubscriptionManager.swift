@@ -75,7 +75,7 @@ class SubscriptionManager: ObservableObject {
     // MARK: - 보호권 지급
 
     private func grantShields(userId: String, count: Int) async {
-        try? await supabase
+        _ = try? await supabase
             .from("users")
             .update(["streak_shields": count])
             .eq("id", value: userId)

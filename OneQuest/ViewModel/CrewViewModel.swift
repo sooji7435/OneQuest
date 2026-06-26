@@ -115,11 +115,11 @@ class CrewViewModel: ObservableObject {
             AnyAction.self,
             schema: "public",
             table:  "certifications",
-            filter: "crew_id=eq.\(crewId)"
+            filter: .eq("crew_id", value: crewId)
         )
 
         Task {
-            await channel.subscribe()
+            try? await channel.subscribeWithError()
             for await _ in changes {
                 await loadTodayStatuses(crewId: crewId)
             }
@@ -169,7 +169,17 @@ class CrewViewModel: ObservableObject {
     // MARK: - Storage 이미지 업로드
 
     private func uploadImage(_ image: UIImage, crewId: String, userId: String) async throws -> String {
-        guard let data = image.jpegData(compressionQuality: 0.8) else {
+        let maxSize: CGFloat = 1080
+        let scale = min(maxSize / image.size.width, maxSize / image.size.height, 1)
+        let resized: UIImage
+        if scale < 1 {
+            let newSize = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+            let renderer = UIGraphicsImageRenderer(size: newSize)
+            resized = renderer.image { _ in image.draw(in: CGRect(origin: .zero, size: newSize)) }
+        } else {
+            resized = image
+        }
+        guard let data = resized.jpegData(compressionQuality: 0.8) else {
             throw NSError(domain: "OneQuest", code: -1,
                           userInfo: [NSLocalizedDescriptionKey: "이미지 변환 실패"])
         }
@@ -336,7 +346,8 @@ class CrewViewModel: ObservableObject {
     }
 
     deinit {
-        Task { await realtimeChannel?.unsubscribe() }
+        let channel = realtimeChannel
+        Task { await channel?.unsubscribe() }
     }
     
 

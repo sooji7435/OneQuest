@@ -42,7 +42,7 @@ struct RootView: View {
             }
 
             await subVM.checkSubscriptionStatus(userId: uid)
-            await NotificationService.shared.requestPermission()
+            _ = await NotificationService.shared.requestPermission()
 
             if let quest = questVM.todayQuest {
                 await NotificationService.shared.scheduleQuestReminder(

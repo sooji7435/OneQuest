@@ -6,6 +6,7 @@ struct EditProfileSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var nickname: String = ""
+    @State private var profileImageUrl: String? = nil
     @State private var selectedItem: PhotosPickerItem?
     @State private var selectedImage: UIImage?
     @State private var isLoading = false
@@ -23,7 +24,7 @@ struct EditProfileSheet: View {
                                 .resizable().scaledToFill()
                                 .frame(width: 90, height: 90)
                                 .clipShape(Circle())
-                        } else if let url = authVM.currentUser?.profileImage {
+                        } else if let url = profileImageUrl {
                             AsyncImage(url: URL(string: url)) { img in
                                 img.resizable().scaledToFill()
                             } placeholder: {
@@ -95,6 +96,7 @@ struct EditProfileSheet: View {
         }
         .onAppear {
             nickname = authVM.currentUser?.nickname ?? ""
+            profileImageUrl = authVM.currentUser?.profileImage
         }
     }
 

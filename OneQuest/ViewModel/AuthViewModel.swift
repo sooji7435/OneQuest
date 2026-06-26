@@ -23,7 +23,7 @@ class AuthViewModel: ObservableObject {
     // MARK: - Auth 상태 리스너 (세션 복원 + 로그인/로그아웃 감지)
 
     private func listenAuthState() async {
-        for await (event, session) in await supabase.auth.authStateChanges {
+        for await (event, session) in supabase.auth.authStateChanges {
             switch event {
             case .initialSession, .signedIn:
                 if let session {
@@ -146,7 +146,7 @@ class AuthViewModel: ObservableObject {
         while remaining > 0 {
             let randoms: [UInt8] = (0..<16).map { _ in
                 var byte: UInt8 = 0
-                SecRandomCopyBytes(kSecRandomDefault, 1, &byte)
+                _ = SecRandomCopyBytes(kSecRandomDefault, 1, &byte)
                 return byte
             }
             randoms.forEach { byte in
@@ -227,7 +227,7 @@ class AuthViewModel: ObservableObject {
 
     func updateDeviceToken(_ token: String) async {
         guard let uid = currentUser?.id else { return }
-        try? await supabase
+        _ = try? await supabase
             .from("users")
             .update(["device_token": token])
             .eq("id", value: uid)

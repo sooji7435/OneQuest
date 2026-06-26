@@ -32,8 +32,7 @@ struct CustomQuestSheet: View {
                             .frame(width: 80, height: 80)
                             .background(Color.oqYellow)
                             .cornerRadius(16)
-                            .onChange(of: emoji) { newVal in
-                                // 이모지 한 글자만 허용
+                            .onChange(of: emoji) { _, newVal in
                                 emoji = String(newVal.filter { $0.isEmoji }.prefix(1))
                             }
                             .frame(maxWidth: .infinity)

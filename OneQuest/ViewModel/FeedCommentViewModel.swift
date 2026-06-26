@@ -65,11 +65,11 @@ class FeedCommentViewModel: ObservableObject {
             AnyAction.self,
             schema: "public",
             table:  "comments",
-            filter: "cert_id=eq.\(certId)"
+            filter: .eq("cert_id", value: certId)
         )
 
         Task {
-            await channel.subscribe()
+            try? await channel.subscribeWithError()
             for await _ in changes {
                 await fetchComments(certId: certId)
             }
