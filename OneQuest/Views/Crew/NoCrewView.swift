@@ -9,10 +9,14 @@ import SwiftUI
 
 struct NoCrewView: View {
     @Binding var showJoin: Bool
+    @Binding var showCreate: Bool
     @EnvironmentObject var crewVM: CrewViewModel
     @EnvironmentObject var authVM: AuthViewModel
 
-    @State private var showCreate = false
+    init(showJoin: Binding<Bool>, showCreate: Binding<Bool> = .constant(false)) {
+        _showJoin   = showJoin
+        _showCreate = showCreate
+    }
 
     var body: some View {
         VStack(spacing: 16) {

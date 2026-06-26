@@ -13,6 +13,13 @@ struct CrewView: View {
     @EnvironmentObject var subVM:         SubscriptionManager
     @EnvironmentObject var customQuestVM: CustomQuestViewModel
 
+    @Binding var showCreateCrew: Bool
+
+    init(showCreateCrew: Binding<Bool> = .constant(false)) {
+        _showCreateCrew = showCreateCrew
+    }
+
+    @State private var showCreate        = false
     @State private var showInvite        = false
     @State private var showJoin          = false
     @State private var showLeaveAlert    = false
@@ -38,7 +45,7 @@ struct CrewView: View {
                             Task { await crewVM.loadMyCrew(userId: authVM.currentUser?.id ?? "") }
                         }
                     } else if crewVM.crew == nil && !crewVM.isLoading {
-                        NoCrewView(showJoin: $showJoin)
+                        NoCrewView(showJoin: $showJoin, showCreate: $showCreate)
                     } else {
                         // 크루 헤더
                         Card {
@@ -148,6 +155,12 @@ struct CrewView: View {
             }
             .background(Color.oqBg.ignoresSafeArea())
             .navigationTitle("크루").navigationBarTitleDisplayMode(.large)
+        }
+        .onChange(of: showCreateCrew) { _, new in
+            if new && crewVM.crew == nil {
+                showCreate = true
+                showCreateCrew = false
+            }
         }
         .sheet(isPresented: $showInvite) {
             InviteSheet(crew: crewVM.crew)

@@ -13,6 +13,7 @@ struct QuestCard: View {
     let crewExists: Bool
     let myDone: Bool
     @Binding var showCert: Bool
+    var onJoinCrew: (() -> Void)? = nil
     
     var body: some View {
         Card {
@@ -40,16 +41,19 @@ struct QuestCard: View {
                 .padding(16)
                 .background(Color.oqYellow.roundedCorners(16, corners: [.topLeft, .topRight]))
                 
-                Button { if !myDone && crewExists { showCert = true } } label: {
+                Button {
+                    if myDone { return }
+                    if crewExists { showCert = true } else { onJoinCrew?() }
+                } label: {
                     HStack(spacing: 8) {
                         Image(systemName: myDone ? "checkmark.circle.fill" : crewExists ? "camera.fill" : "person.3.fill")
                             .font(.system(size: 15))
                         Text(myDone ? "오늘 인증 완료 🎉" : crewExists ? "퀘스트 인증하기" : "크루에 참여하세요").font(F.semi(15))
                     }
                     .foregroundColor(.white).frame(maxWidth: .infinity).padding(.vertical, 15)
-                    .background(myDone ? Color.oqSub : crewExists ? Color.oqText : Color.oqSub)
+                    .background(myDone ? Color.oqSub : crewExists ? Color.oqText : Color.oqGreen)
                 }
-                .disabled(myDone || !crewExists)
+                .disabled(myDone)
             }
             
         }

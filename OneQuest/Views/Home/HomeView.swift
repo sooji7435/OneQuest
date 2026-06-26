@@ -13,6 +13,14 @@ struct HomeView: View {
     @EnvironmentObject var authVM:        AuthViewModel
     @EnvironmentObject var customQuestVM: CustomQuestViewModel
     @Binding var showCert: Bool
+    @Binding var tab: AppTab
+    @Binding var showCreateCrew: Bool
+
+    init(showCert: Binding<Bool>, tab: Binding<AppTab> = .constant(.home), showCreateCrew: Binding<Bool> = .constant(false)) {
+        _showCert       = showCert
+        _tab            = tab
+        _showCreateCrew = showCreateCrew
+    }
 
     var myDone: Bool {
         crewVM.memberStatuses.first { $0.id == authVM.currentUser?.id }?.isDone == true
@@ -54,7 +62,10 @@ struct HomeView: View {
                 
                 VStack(spacing: 14) {
                     if let quest = questVM.todayQuest {
-                        QuestCard(quest: quest, crewExists: crewVM.crew != nil, myDone: myDone, showCert: $showCert)
+                        QuestCard(quest: quest, crewExists: crewVM.crew != nil, myDone: myDone, showCert: $showCert, onJoinCrew: {
+                            tab = .crew
+                            showCreateCrew = true
+                        })
                     } else if questVM.isLoading {
                         ProgressView().padding(40)
                     } else {

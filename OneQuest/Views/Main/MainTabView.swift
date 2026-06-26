@@ -11,9 +11,10 @@ struct MainTabView: View {
     @EnvironmentObject var authVM:  AuthViewModel
     @EnvironmentObject var questVM: QuestViewModel
     @EnvironmentObject var crewVM:  CrewViewModel
-    @State private var tab: AppTab = .home
-    @State private var showCert    = false
-    @State private var showDone    = false
+    @State private var tab:            AppTab = .home
+    @State private var showCert        = false
+    @State private var showDone        = false
+    @State private var showCreateCrew  = false
 
     // oqGreen: #5BBB6A  oqSub: #9A9A9A  oqCard: white  oqHair: #E4E2DC
     init() {
@@ -46,11 +47,11 @@ struct MainTabView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            HomeView(showCert: $showCert)
+            HomeView(showCert: $showCert, tab: $tab, showCreateCrew: $showCreateCrew)
                 .tabItem { Label(AppTab.home.label,    systemImage: AppTab.home.icon) }
                 .tag(AppTab.home)
 
-            CrewView()
+            CrewView(showCreateCrew: $showCreateCrew)
                 .tabItem { Label(AppTab.crew.label,    systemImage: AppTab.crew.icon) }
                 .tag(AppTab.crew)
 
