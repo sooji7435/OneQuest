@@ -221,7 +221,7 @@ class CrewViewModel: ObservableObject {
         ]).execute()
 
         crew = newCrew
-        memberStatuses = []
+        await loadTodayStatuses(crewId: crewId)
         subscribeToToday(crewId: crewId)
     }
 

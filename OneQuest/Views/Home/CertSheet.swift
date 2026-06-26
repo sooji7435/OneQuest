@@ -84,6 +84,10 @@ struct CertSheet: View {
     }
 
     private func submit() async {
+        guard selectedImage != nil else {
+            submitError = "사진을 선택해야 인증할 수 있어요."
+            return
+        }
         guard let questId = questVM.todayQuest?.id,
               let userId  = authVM.currentUser?.id else { return }
         isSubmitting = true
