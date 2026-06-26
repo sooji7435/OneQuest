@@ -65,11 +65,7 @@ struct ProfileView: View {
                                 SettingRow(icon: "bell", label: "알림 설정")
                             }
                             Divider().padding(.leading, 50)
-                            Button {
-                                if let url = URL(string: "https://github.com/bag-yunsu/onequest-privacy") {
-                                    UIApplication.shared.open(url)
-                                }
-                            } label: {
+                            NavigationLink(destination: PrivacyPolicyView()) {
                                 SettingRow(icon: "lock.shield", label: "개인정보 처리방침")
                             }
                             Divider().padding(.leading, 50)
