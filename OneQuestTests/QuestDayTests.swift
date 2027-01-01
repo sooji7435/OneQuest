@@ -34,4 +34,21 @@ final class QuestDayTests: XCTestCase {
     func test_새해_첫날_새벽은_작년_마지막날이다() throws {
         XCTAssertEqual(DateHelper.todayString(at: try korea("2027-01-01 05:59")), "2026-12-31")
     }
+
+    // MARK: - 퀘스트 알림 (밤 9시)
+
+    func test_아직_인증하지_않았으면_오늘_밤9시에_알린다() throws {
+        let result = DateHelper.nextReminder(doneToday: false, at: try korea("2027-01-06 10:00"))
+        XCTAssertEqual(result, try korea("2027-01-06 21:00"))
+    }
+
+    func test_이미_인증했으면_다음날_밤9시에_알린다() throws {
+        let result = DateHelper.nextReminder(doneToday: true, at: try korea("2027-01-06 10:00"))
+        XCTAssertEqual(result, try korea("2027-01-07 21:00"))
+    }
+
+    func test_새벽에_열어도_새벽에_울리지_않는다() throws {
+        let result = DateHelper.nextReminder(doneToday: false, at: try korea("2027-01-06 01:00"))
+        XCTAssertEqual(result, try korea("2027-01-06 21:00"))
+    }
 }

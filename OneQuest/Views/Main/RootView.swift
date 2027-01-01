@@ -44,21 +44,30 @@ struct RootView: View {
             await subVM.checkSubscriptionStatus(userId: uid)
             _ = await NotificationService.shared.requestPermission()
 
-            if let quest = questVM.todayQuest {
-                await NotificationService.shared.scheduleQuestReminder(
-                    expiresAt: quest.expiresAt
-                )
-            }
+            await scheduleReminder(userId: uid)
         }
         .onChange(of: questVM.todayQuest?.id) { old, new in
             // 오전 6시에 퀘스트가 바뀌면 크루 인증 현황도 새로운 날 기준으로 다시 불러온다
             guard old != nil, new != nil, let uid = authVM.currentUser?.id else { return }
-            Task { await crewVM.loadMyCrew(userId: uid) }
+            Task {
+                await crewVM.loadMyCrew(userId: uid)
+                await scheduleReminder(userId: uid)
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: .didReceiveDeviceToken)) { notif in
             guard let token = notif.object as? String else { return }
             Task { await authVM.updateDeviceToken(token) }
         }
+    }
+}
+
+private extension RootView {
+    /// 오늘 인증했는지에 맞춰 다음 퀘스트 알림을 예약한다
+    func scheduleReminder(userId: String) async {
+        let doneToday = crewVM.memberStatuses.first { $0.id == userId }?.isDone ?? false
+        await NotificationService.shared.scheduleQuestReminder(
+            at: DateHelper.nextReminder(doneToday: doneToday)
+        )
     }
 }
 

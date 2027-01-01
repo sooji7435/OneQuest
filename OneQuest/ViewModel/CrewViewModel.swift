@@ -153,6 +153,11 @@ class CrewViewModel: ObservableObject {
             .upsert(cert, onConflict: "crew_id,user_id,date")
             .execute()
 
+        // 오늘은 인증했으니 알림을 내일로 미룬다
+        await NotificationService.shared.scheduleQuestReminder(
+            at: DateHelper.nextReminder(doneToday: true)
+        )
+
         // 크루원들에게 푸시 알림
         await NotificationService.shared.notifyCert(
             crewId:            crewId,
