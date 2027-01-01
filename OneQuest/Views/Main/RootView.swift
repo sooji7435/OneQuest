@@ -50,6 +50,11 @@ struct RootView: View {
                 )
             }
         }
+        .onChange(of: questVM.todayQuest?.id) { old, new in
+            // 오전 6시에 퀘스트가 바뀌면 크루 인증 현황도 새로운 날 기준으로 다시 불러온다
+            guard old != nil, new != nil, let uid = authVM.currentUser?.id else { return }
+            Task { await crewVM.loadMyCrew(userId: uid) }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .didReceiveDeviceToken)) { notif in
             guard let token = notif.object as? String else { return }
             Task { await authVM.updateDeviceToken(token) }

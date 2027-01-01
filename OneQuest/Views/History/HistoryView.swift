@@ -14,8 +14,8 @@ struct HistoryView: View {
     var userId: String? = nil        // nil이면 본인 히스토리
     var nickname: String? = nil      // nil이면 "인증 히스토리"
 
-    @State private var displayYear: Int  = Calendar.current.component(.year,  from: Date())
-    @State private var displayMonth: Int = Calendar.current.component(.month, from: Date())
+    @State private var displayYear: Int  = DateHelper.calendar.component(.year,  from: DateHelper.questDay())
+    @State private var displayMonth: Int = DateHelper.calendar.component(.month, from: DateHelper.questDay())
     @State private var selectedCert: OQCertification? = nil
 
     private let weekdays = ["일", "월", "화", "수", "목", "금", "토"]
@@ -167,7 +167,7 @@ struct HistoryView: View {
 
     private func todayComponents() -> (year: Int, month: Int, day: Int) {
         let cal = DateHelper.calendar
-        let now = Date()
+        let now = DateHelper.questDay()
         return (cal.component(.year, from: now),
                 cal.component(.month, from: now),
                 cal.component(.day, from: now))

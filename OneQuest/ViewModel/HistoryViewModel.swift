@@ -57,14 +57,14 @@ class HistoryViewModel: ObservableObject {
     // MARK: - 이번 달 통계
 
     var thisMonthCount: Int {
-        let now = Date()
+        let now = DateHelper.questDay()
         let year = calendar.component(.year, from: now)
         let month = calendar.component(.month, from: now)
         return certifiedDays(year: year, month: month).count
     }
 
     var thisMonthRate: Double {
-        let now = Date()
+        let now = DateHelper.questDay()
         let elapsed = calendar.component(.day, from: now)
         guard elapsed > 0 else { return 0 }
         return Double(thisMonthCount) / Double(elapsed)
@@ -73,10 +73,10 @@ class HistoryViewModel: ObservableObject {
     // MARK: - 현재 스트릭
 
     var currentStreak: Int {
-        let today = formatter.string(from: Date())
+        let today = DateHelper.todayString()
         let dates = Set(certifications.map { $0.date })
         var streak = 0
-        var check = Date()
+        var check = DateHelper.questDay()
 
         while true {
             let key = formatter.string(from: check)
