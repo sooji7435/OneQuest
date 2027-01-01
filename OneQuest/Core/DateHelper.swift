@@ -23,7 +23,7 @@ enum DateHelper {
         return f
     }()
 
-    static func todayString() -> String {
-        formatter.string(from: Date())
+    static func todayString(at now: Date = Date()) -> String {
+        formatter.string(from: now)
     }
 }
