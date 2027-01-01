@@ -11,18 +11,17 @@ actor NotificationService {
         return (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
 
-    // MARK: - 퀘스트 마감 1시간 전 로컬 알림
+    // MARK: - 퀘스트 로컬 알림 (밤 9시)
 
-    func scheduleQuestReminder(expiresAt: Date) {
+    func scheduleQuestReminder(at triggerDate: Date) {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: ["quest_reminder"])
 
-        let triggerDate = expiresAt.addingTimeInterval(-3600)
         guard triggerDate > Date() else { return }
 
         let content   = UNMutableNotificationContent()
-        content.title = "⏰ 퀘스트 마감 1시간 전!"
-        content.body  = "오늘 퀘스트 아직 안 했어요. 지금 바로 인증하세요 💪"
+        content.title = "오늘의 퀘스트, 아직 남았어요"
+        content.body  = "자기 전에 가볍게 인증해 볼까요?"
         content.sound = .default
 
         let comps   = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: triggerDate)

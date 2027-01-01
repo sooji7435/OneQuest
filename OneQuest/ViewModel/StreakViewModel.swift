@@ -61,7 +61,7 @@ class StreakViewModel: ObservableObject {
     // MARK: - Private
 
     private func fetchRecentCerts(userId: String) async -> [String] {
-        let since = formatter.string(from: calendar.date(byAdding: .day, value: -90, to: Date())!)
+        let since = formatter.string(from: calendar.date(byAdding: .day, value: -90, to: DateHelper.questDay())!)
         let certs: [OQCertification] = (try? await supabase
             .from("certifications")
             .select()
@@ -84,14 +84,14 @@ class StreakViewModel: ObservableObject {
 
     private func calculateStreak(dates: [String]) -> Int {
         let dateSet = Set(dates)
-        let today     = formatter.string(from: Date())
-        let yesterday = formatter.string(from: calendar.date(byAdding: .day, value: -1, to: Date())!)
+        let today     = DateHelper.todayString()
+        let yesterday = formatter.string(from: calendar.date(byAdding: .day, value: -1, to: DateHelper.questDay())!)
 
         // 오늘도 어제도 인증 없으면 스트릭 0
         guard dateSet.contains(today) || dateSet.contains(yesterday) else { return 0 }
 
         var streak = 0
-        var check  = Date()
+        var check  = DateHelper.questDay()
         if !dateSet.contains(formatter.string(from: check)) {
             check = calendar.date(byAdding: .day, value: -1, to: check)!
         }
